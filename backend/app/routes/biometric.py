@@ -3,6 +3,7 @@ from functools import wraps
 import jwt as pyjwt
 
 from app import db
+from app.extensions import limiter
 from app.services.jwt_service import decode_token, is_blacklisted
 from app.services.biometric_service import process_face_image, store_face_hash, store_fingerprint_token
 
@@ -32,17 +33,16 @@ def jwt_required(f):
 # ── Face ──────────────────────────────────────────────────────────────────────
 @biometric_bp.post("/face")
 @jwt_required
+@limiter.limit("3 per hour")
 def enroll_face():
-    data = request.get_json(silent=True) or {}
-    image_b64 = data.get("imageBase64")
+    data       = request.get_json(silent=True) or {}
+    image_b64  = data.get("imageBase64")
     if not image_b64:
         return jsonify({"error": "imageBase64 required"}), 400
-
     try:
         face_hash = process_face_image(image_b64)
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
-
     store_face_hash(request.user_id, face_hash)
     return jsonify({"faceHash": face_hash, "status": "verified"}), 200
 
@@ -50,11 +50,11 @@ def enroll_face():
 # ── Fingerprint ───────────────────────────────────────────────────────────────
 @biometric_bp.post("/fingerprint")
 @jwt_required
+@limiter.limit("10 per hour")
 def enroll_fingerprint():
-    data = request.get_json(silent=True) or {}
+    data         = request.get_json(silent=True) or {}
     device_token = data.get("deviceToken")
     if not device_token:
         return jsonify({"error": "deviceToken required"}), 400
-
     store_fingerprint_token(request.user_id, device_token)
     return jsonify({"status": "enrolled"}), 200

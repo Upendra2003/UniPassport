@@ -6,26 +6,61 @@
     "orientation": "portrait",
     "scheme": "adaptive-passport",
     "userInterfaceStyle": "light",
+
+    "splash": {
+      "backgroundColor": "#0F2D5C",
+      "resizeMode": "contain"
+    },
+
     "ios": {
+      "bundleIdentifier": "com.adaptivepassport.app",
+      "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "Used for face biometric enrollment.",
-        "NSFaceIDUsageDescription": "Used for biometric authentication."
+        "NSFaceIDUsageDescription": "Used for biometric authentication.",
+        "NFCReaderUsageDescription": "Used for NFC passport reading at border checkpoints.",
+        "UIBackgroundModes": ["remote-notification"]
       }
     },
+
     "android": {
+      "package": "com.adaptivepassport.app",
+      "versionCode": 1,
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.USE_BIOMETRIC",
-        "android.permission.USE_FINGERPRINT"
-      ]
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.NFC",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0F2D5C"
+      }
     },
+
+    "notification": {
+      "icon": "./assets/notification-icon.png",
+      "color": "#1D4ED8",
+      "androidMode": "default"
+    },
+
     "plugins": [
       "expo-camera",
+      "expo-secure-store",
       [
         "expo-local-authentication",
         { "faceIDPermission": "Allow Adaptive Passport to use Face ID." }
-      ]
-    ]
+      ],
+      "expo-notifications"
+    ],
+
+    "extra": {
+      "eas": {
+        "projectId": "YOUR_EAS_PROJECT_ID"
+      }
+    }
   }
 }

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, FlatList,
 } from "react-native";
@@ -10,8 +10,16 @@ import type { RootStackParamList } from "../../App";
 import { useAuthStore } from "@/stores/authStore";
 import { usePassportStore } from "@/stores/passportStore";
 import { authService } from "@/services/authService";
+import { notificationService } from "@/services/notificationService";
 import { PassportCard } from "@/components/passport/PassportCard";
+import { NetworkBanner } from "@/components/ui/NetworkBanner";
+import { SkeletonBox } from "@/components/ui/SkeletonBox";
 import { Colors } from "@/constants/colors";
+
+// Haptics — lazy load so app doesn't crash if not installed
+let Haptics: any = null;
+try { Haptics = require("expo-haptics"); } catch {}
+const tap = () => Haptics?.impactAsync(Haptics?.ImpactFeedbackStyle?.Light);
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -48,17 +56,37 @@ function scoreLabel(s: number) {
   return "Low";
 }
 
+function HomeSkeleton() {
+  return (
+    <View style={{ padding: 16, gap: 16 }}>
+      <SkeletonBox height={180} borderRadius={20} />
+      <SkeletonBox height={44}  borderRadius={10} />
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        {[...Array(4)].map((_, i) => (
+          <View key={i} style={{ flex: 1, alignItems: "center", gap: 8 }}>
+            <SkeletonBox width={50} height={50} borderRadius={14} />
+            <SkeletonBox width="80%" height={10} />
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export default function HomeScreen() {
   const navigation = useNavigation<Nav>();
   const { user, refreshToken, logout } = useAuthStore();
   const { passport, complianceRules, gtcsScore, fetchPassport, fetchGtcs } = usePassportStore();
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchPassport();
-    fetchGtcs();
+    Promise.all([fetchPassport(), fetchGtcs()]).finally(() => setLoading(false));
+    notificationService.getUnreadCount().then(setUnreadCount).catch(() => {});
   }, []);
 
   async function handleLogout() {
+    tap();
     if (refreshToken) await authService.logout(refreshToken).catch(() => {});
     await logout();
     navigation.reset({ index: 0, routes: [{ name: "Register" }] });
@@ -69,9 +97,17 @@ export default function HomeScreen() {
   const gtcsColor    = scoreColor(gtcsScore);
   const gtcsLbl      = scoreLabel(gtcsScore);
 
+  const QUICK_ACTIONS = [
+    { icon: "document-text-outline", label: "Apply Visa",   color: "#6366f1",      screen: "ApplyVisa"     as const },
+    { icon: "list-outline",          label: "My Visas",     color: Colors.teal,    screen: "VisaList"      as const },
+    { icon: "shield-outline",        label: "Border Mode",  color: "#22c55e",      screen: "Border"        as const },
+    { icon: "person-circle-outline", label: "Profile",      color: Colors.primary, screen: "Profile"       as const },
+  ];
+
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
+      <NetworkBanner />
 
       {/* Header */}
       <View style={styles.header}>
@@ -80,9 +116,18 @@ export default function HomeScreen() {
           <Text style={styles.name}>{firstName}</Text>
         </View>
         <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.iconBtn}>
+          <TouchableOpacity
+            style={styles.iconBtn}
+            onPress={() => { tap(); navigation.navigate("Notifications"); }}
+          >
             <Ionicons name="notifications-outline" size={22} color={Colors.white} />
-            <View style={styles.notifDot} />
+            {unreadCount > 0 && (
+              <View style={styles.notifBadge}>
+                <Text style={styles.notifBadgeText}>
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconBtn} onPress={handleLogout}>
             <Ionicons name="log-out-outline" size={22} color={Colors.white} />
@@ -90,112 +135,118 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+      {loading ? <HomeSkeleton /> : (
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
-        {/* Passport preview card */}
-        <Text style={styles.sectionLabel}>YOUR PASSPORT</Text>
-        <TouchableOpacity onPress={() => navigation.navigate("Passport")} activeOpacity={0.88}>
-          <PassportCard
-            passport={passport}
-            compliance={complianceRules}
-            compact
-            gtcsScore={gtcsScore}
-          />
-        </TouchableOpacity>
+          {/* Passport preview card */}
+          <Text style={styles.sectionLabel}>YOUR PASSPORT</Text>
+          <TouchableOpacity onPress={() => { tap(); navigation.navigate("Passport"); }} activeOpacity={0.88}>
+            <PassportCard
+              passport={passport}
+              compliance={complianceRules}
+              compact
+              gtcsScore={gtcsScore}
+            />
+          </TouchableOpacity>
 
-        {/* GTCS mini strip — tappable → GTCS screen */}
-        <TouchableOpacity
-          style={[styles.gtcsStrip, { borderColor: gtcsColor + "44" }]}
-          onPress={() => navigation.navigate("GTCS")}
-          activeOpacity={0.8}
-        >
-          <View style={[styles.gtcsDot, { backgroundColor: gtcsColor }]} />
-          <Text style={styles.gtcsStripText}>
-            GTCS: <Text style={{ color: gtcsColor, fontWeight: "800" }}>{gtcsScore} pts</Text>
-            {"  "}
-            <Text style={[styles.gtcsStripLabel, { color: gtcsColor }]}>{gtcsLbl}</Text>
-          </Text>
-          <Ionicons name="chevron-forward" size={14} color={gtcsColor} />
-        </TouchableOpacity>
-
-        {/* Quick actions */}
-        <View style={styles.quickActions}>
-          {[
-            { icon: "document-text-outline", label: "Apply Visa",   color: "#6366f1",      screen: "ApplyVisa" as const },
-            { icon: "list-outline",          label: "My Visas",     color: Colors.teal,    screen: "VisaList" as const },
-            { icon: "shield-outline",        label: "Border Mode",  color: "#22c55e",      screen: "Border" as const },
-            { icon: "person-circle-outline", label: "Profile",      color: Colors.primary, screen: "Profile" as const },
-          ].map((a) => (
-            <TouchableOpacity key={a.label} style={styles.qaItem} activeOpacity={0.75} onPress={() => navigation.navigate(a.screen as any)}>
-              <View style={[styles.qaIcon, { backgroundColor: a.color + "25" }]}>
-                <Ionicons name={a.icon as any} size={22} color={a.color} />
-              </View>
-              <Text style={styles.qaLabel}>{a.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Compliance alert */}
-        {expiringVisa && (
-          <View style={styles.alertCard}>
-            <Ionicons name="warning-outline" size={18} color="#f59e0b" />
-            <Text style={styles.alertText}>
-              {expiringVisa.country} visa expires in {expiringVisa.daysLeft} days
+          {/* GTCS mini strip */}
+          <TouchableOpacity
+            style={[styles.gtcsStrip, { borderColor: gtcsColor + "44" }]}
+            onPress={() => { tap(); navigation.navigate("GTCS"); }}
+            activeOpacity={0.8}
+          >
+            <View style={[styles.gtcsDot, { backgroundColor: gtcsColor }]} />
+            <Text style={styles.gtcsStripText}>
+              GTCS: <Text style={{ color: gtcsColor, fontWeight: "800" }}>{gtcsScore} pts</Text>
+              {"  "}
+              <Text style={[styles.gtcsStripLabel, { color: gtcsColor }]}>{gtcsLbl}</Text>
             </Text>
-            <TouchableOpacity>
-              <Text style={styles.alertAction}>Renew</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+            <Ionicons name="chevron-forward" size={14} color={gtcsColor} />
+          </TouchableOpacity>
 
-        {/* Active visas */}
-        <Text style={styles.sectionLabel}>ACTIVE VISAS</Text>
-        <FlatList
-          data={MOCK_VISAS}
-          keyExtractor={(v) => v.id}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: 12, paddingRight: 4 }}
-          scrollEnabled
-          renderItem={({ item }) => (
-            <View style={[styles.visaCard, item.daysLeft < 30 && styles.visaCardWarn]}>
-              <Text style={styles.visaFlag}>{item.flag}</Text>
-              <Text style={styles.visaCountry}>{item.country}</Text>
-              <Text style={styles.visaType}>{item.type}</Text>
-              <View style={[styles.daysChip, { backgroundColor: item.daysLeft < 30 ? "#f59e0b22" : "#22c55e22" }]}>
-                <Text style={[styles.daysText, { color: item.daysLeft < 30 ? "#f59e0b" : "#22c55e" }]}>
-                  {item.daysLeft}d left
-                </Text>
-              </View>
+          {/* Quick actions */}
+          <View style={styles.quickActions}>
+            {QUICK_ACTIONS.map((a) => (
+              <TouchableOpacity
+                key={a.label}
+                style={styles.qaItem}
+                activeOpacity={0.75}
+                onPress={() => { tap(); navigation.navigate(a.screen as any); }}
+              >
+                <View style={[styles.qaIcon, { backgroundColor: a.color + "25" }]}>
+                  <Ionicons name={a.icon as any} size={22} color={a.color} />
+                </View>
+                <Text style={styles.qaLabel}>{a.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Compliance alert */}
+          {expiringVisa && (
+            <View style={styles.alertCard}>
+              <Ionicons name="warning-outline" size={18} color="#f59e0b" />
+              <Text style={styles.alertText}>
+                {expiringVisa.country} visa expires in {expiringVisa.daysLeft} days
+              </Text>
+              <TouchableOpacity onPress={() => { tap(); navigation.navigate("VisaList"); }}>
+                <Text style={styles.alertAction}>Renew</Text>
+              </TouchableOpacity>
             </View>
           )}
-        />
 
-        {/* Recent travel */}
-        <Text style={styles.sectionLabel}>RECENT TRAVEL</Text>
-        <View style={styles.timelineCard}>
-          {MOCK_TRAVEL.map((t, i) => (
-            <View key={t.id} style={styles.timelineItem}>
-              <View style={styles.timelineSide}>
-                <View style={[styles.dot, { backgroundColor: t.type === "entry" ? "#22c55e" : "#ef4444" }]} />
-                {i < MOCK_TRAVEL.length - 1 && <View style={styles.bar} />}
-              </View>
-              <View style={styles.timelineBody}>
-                <View style={styles.timelineRow}>
-                  <Text style={styles.tFlag}>{t.flag}</Text>
-                  <View>
-                    <Text style={styles.tTitle}>
-                      {t.type === "entry" ? "Arrived" : "Departed"} · {t.country}
-                    </Text>
-                    <Text style={styles.tSub}>{t.date} · {t.port}</Text>
+          {/* Active visas */}
+          <Text style={styles.sectionLabel}>ACTIVE VISAS</Text>
+          <FlatList
+            data={MOCK_VISAS}
+            keyExtractor={(v) => v.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 12, paddingRight: 4 }}
+            scrollEnabled
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={[styles.visaCard, item.daysLeft < 30 && styles.visaCardWarn]}
+                onPress={() => { tap(); navigation.navigate("VisaList"); }}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.visaFlag}>{item.flag}</Text>
+                <Text style={styles.visaCountry}>{item.country}</Text>
+                <Text style={styles.visaType}>{item.type}</Text>
+                <View style={[styles.daysChip, { backgroundColor: item.daysLeft < 30 ? "#f59e0b22" : "#22c55e22" }]}>
+                  <Text style={[styles.daysText, { color: item.daysLeft < 30 ? "#f59e0b" : "#22c55e" }]}>
+                    {item.daysLeft}d left
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            )}
+          />
+
+          {/* Recent travel */}
+          <Text style={styles.sectionLabel}>RECENT TRAVEL</Text>
+          <View style={styles.timelineCard}>
+            {MOCK_TRAVEL.map((t, i) => (
+              <View key={t.id} style={styles.timelineItem}>
+                <View style={styles.timelineSide}>
+                  <View style={[styles.dot, { backgroundColor: t.type === "entry" ? "#22c55e" : "#ef4444" }]} />
+                  {i < MOCK_TRAVEL.length - 1 && <View style={styles.bar} />}
+                </View>
+                <View style={styles.timelineBody}>
+                  <View style={styles.timelineRow}>
+                    <Text style={styles.tFlag}>{t.flag}</Text>
+                    <View>
+                      <Text style={styles.tTitle}>
+                        {t.type === "entry" ? "Arrived" : "Departed"} · {t.country}
+                      </Text>
+                      <Text style={styles.tSub}>{t.date} · {t.port}</Text>
+                    </View>
                   </View>
                 </View>
               </View>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
 
-      </ScrollView>
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -210,10 +261,14 @@ const styles = StyleSheet.create({
   name:        { color: Colors.white, fontSize: 26, fontWeight: "800" },
   headerRight: { flexDirection: "row", gap: 4 },
   iconBtn:     { padding: 8, position: "relative" },
-  notifDot: {
-    position: "absolute", top: 8, right: 8,
-    width: 8, height: 8, borderRadius: 4, backgroundColor: "#f59e0b",
+  notifBadge: {
+    position: "absolute", top: 4, right: 4,
+    minWidth: 16, height: 16, borderRadius: 8,
+    backgroundColor: "#ef4444", alignItems: "center", justifyContent: "center",
+    paddingHorizontal: 3,
   },
+  notifBadgeText: { color: "#fff", fontSize: 9, fontWeight: "800" },
+
   scroll: { paddingHorizontal: 16, paddingBottom: 48 },
   sectionLabel: {
     color: Colors.gray500, fontSize: 11, fontWeight: "700",
@@ -226,9 +281,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 9, marginTop: 10,
     borderWidth: 1,
   },
-  gtcsDot:        { width: 8, height: 8, borderRadius: 4 },
-  gtcsStripText:  { flex: 1, color: Colors.gray300, fontSize: 13 },
-  gtcsStripLabel: { fontSize: 12, fontWeight: "700" },
+  gtcsDot:       { width: 8, height: 8, borderRadius: 4 },
+  gtcsStripText: { flex: 1, color: Colors.gray300, fontSize: 13 },
+  gtcsStripLabel:{ fontSize: 12, fontWeight: "700" },
 
   quickActions: { flexDirection: "row", justifyContent: "space-between", marginTop: 18 },
   qaItem:  { flex: 1, alignItems: "center", gap: 6 },

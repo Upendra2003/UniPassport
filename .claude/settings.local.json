@@ -27,7 +27,10 @@
       "PowerShell(Get-ChildItem \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\adaptive-passport\" -Name -File | Where-Object { $_ -match \"metro|tsconfig|babel\" })",
       "Bash(python -c ' *)",
       "Bash(venv/Scripts/python -c ' *)",
-      "Bash(venv/Scripts/python scripts/seed_visas.py)"
+      "Bash(venv/Scripts/python scripts/seed_visas.py)",
+      "Bash(Test-Path *)",
+      "Bash(venv/Scripts/pip install *)",
+      "Bash(timeout 6 venv/Scripts/python -c ' *)"
     ]
   }
 }

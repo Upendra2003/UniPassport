@@ -5,6 +5,7 @@ from datetime import datetime, timezone, timedelta
 import jwt as pyjwt
 import base64, os, uuid
 
+from app.extensions import limiter
 from app.services.jwt_service import decode_token, is_blacklisted
 from app.models.visa import new_visa
 
@@ -70,6 +71,7 @@ def _serialize(v: dict) -> dict:
 
 @visa_bp.post("/apply")
 @jwt_required
+@limiter.limit("10 per day")
 def apply_visa():
     from app import db
     data = request.get_json(silent=True) or {}
