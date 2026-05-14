@@ -18,6 +18,8 @@ import VisaListScreen from "./app/(main)/visa/index";
 import ApplyVisaScreen from "./app/(main)/visa/apply";
 import VisaDetailScreen from "./app/(main)/visa/detail";
 import GTCSScreen from "./app/(main)/gtcs";
+import BorderModeScreen from "./app/(main)/border";
+import ProfileScreen from "./app/(main)/profile";
 
 export type RootStackParamList = {
   Register: undefined;
@@ -30,6 +32,8 @@ export type RootStackParamList = {
   ApplyVisa: undefined;
   VisaDetail: { visaId: string };
   GTCS: undefined;
+  Border: { countryCode?: string; countryLabel?: string };
+  Profile: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -53,6 +57,8 @@ function RootNavigator() {
       <Stack.Screen name="ApplyVisa" component={ApplyVisaScreen} />
       <Stack.Screen name="VisaDetail" component={VisaDetailScreen} />
       <Stack.Screen name="GTCS" component={GTCSScreen} />
+      <Stack.Screen name="Border" component={BorderModeScreen} options={{ animation: "fade" }} />
+      <Stack.Screen name="Profile" component={ProfileScreen} />
     </Stack.Navigator>
   );
 }

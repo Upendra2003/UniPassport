@@ -62,13 +62,19 @@ export default function PassportScreen() {
 
         {/* Action buttons */}
         <View style={styles.actions}>
-          <TouchableOpacity style={styles.primaryBtn}>
+          <TouchableOpacity
+            style={styles.primaryBtn}
+            onPress={() => navigation.navigate("Border", {
+              countryCode: destinationCountry ?? undefined,
+              countryLabel: complianceRules?.label ?? undefined,
+            })}
+          >
             <Ionicons name="qr-code-outline" size={20} color={Colors.white} />
-            <Text style={styles.primaryBtnText}>Show Border QR</Text>
+            <Text style={styles.primaryBtnText}>Border Mode</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.secondaryBtn}>
-            <Ionicons name="share-outline" size={20} color={Colors.primary} />
-            <Text style={styles.secondaryBtnText}>Share</Text>
+          <TouchableOpacity style={styles.secondaryBtn} onPress={() => navigation.navigate("Profile")}>
+            <Ionicons name="person-outline" size={20} color={Colors.primary} />
+            <Text style={styles.secondaryBtnText}>Profile</Text>
           </TouchableOpacity>
         </View>
 

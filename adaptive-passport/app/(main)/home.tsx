@@ -121,11 +121,12 @@ export default function HomeScreen() {
         {/* Quick actions */}
         <View style={styles.quickActions}>
           {[
-            { icon: "document-text-outline", label: "Apply Visa", color: "#6366f1", screen: "ApplyVisa" as const },
-            { icon: "list-outline",          label: "My Visas",   color: Colors.teal, screen: "VisaList" as const },
-            { icon: "analytics-outline",     label: "GTCS",       color: Colors.primary, screen: "GTCS" as const },
+            { icon: "document-text-outline", label: "Apply Visa",   color: "#6366f1",      screen: "ApplyVisa" as const },
+            { icon: "list-outline",          label: "My Visas",     color: Colors.teal,    screen: "VisaList" as const },
+            { icon: "shield-outline",        label: "Border Mode",  color: "#22c55e",      screen: "Border" as const },
+            { icon: "person-circle-outline", label: "Profile",      color: Colors.primary, screen: "Profile" as const },
           ].map((a) => (
-            <TouchableOpacity key={a.label} style={styles.qaItem} activeOpacity={0.75} onPress={() => navigation.navigate(a.screen)}>
+            <TouchableOpacity key={a.label} style={styles.qaItem} activeOpacity={0.75} onPress={() => navigation.navigate(a.screen as any)}>
               <View style={[styles.qaIcon, { backgroundColor: a.color + "25" }]}>
                 <Ionicons name={a.icon as any} size={22} color={a.color} />
               </View>
@@ -230,9 +231,9 @@ const styles = StyleSheet.create({
   gtcsStripLabel: { fontSize: 12, fontWeight: "700" },
 
   quickActions: { flexDirection: "row", justifyContent: "space-between", marginTop: 18 },
-  qaItem:  { flex: 1, alignItems: "center", gap: 8 },
-  qaIcon:  { width: 54, height: 54, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  qaLabel: { color: Colors.white, fontSize: 12, fontWeight: "600" },
+  qaItem:  { flex: 1, alignItems: "center", gap: 6 },
+  qaIcon:  { width: 50, height: 50, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  qaLabel: { color: Colors.white, fontSize: 11, fontWeight: "600", textAlign: "center" },
 
   alertCard: {
     flexDirection: "row", alignItems: "center", gap: 10,
