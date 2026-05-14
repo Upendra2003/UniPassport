@@ -38,7 +38,8 @@ def calculate_gtcs(passport: dict, user: dict, db=None) -> dict:
         ),
     }
 
-    if db and user_id:
+    # Fix: compare with None — pymongo Database objects don't support bool()
+    if db is not None and user_id:
         countries_visited = db.visas.distinct(
             "destinationCountry", {"userId": user_id, "status": {"$in": ["approved", "expired"]}}
         )
@@ -56,16 +57,16 @@ def calculate_gtcs(passport: dict, user: dict, db=None) -> dict:
         pts = f["points"] if is_earned else 0
         score += pts
         breakdown.append({
-            "key":     f["key"],
-            "label":   f["label"],
-            "points":  f["points"],
-            "earned":  is_earned,
-            "sign":    "+",
-            "actual":  pts,
+            "key":    f["key"],
+            "label":  f["label"],
+            "points": f["points"],
+            "earned": is_earned,
+            "sign":   "+",
+            "actual": pts,
         })
 
     penalties_applied = []
-    if db and user_id:
+    if db is not None and user_id:
         if db.visas.find_one({"userId": user_id, "overstay": True}):
             penalties_applied.append("overstay_penalty")
         if db.users.find_one({"_id": passport.get("userId"), "fraudFlag": True}):

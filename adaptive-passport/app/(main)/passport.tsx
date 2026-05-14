@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView,
+  View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,24 +9,40 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../App";
 import { usePassportStore } from "@/stores/passportStore";
 import { PassportCard } from "@/components/passport/PassportCard";
+import { RealPassportView } from "@/components/passport/RealPassportView";
 import { CountrySelector } from "@/components/passport/CountrySelector";
 import { ComplianceCheck } from "@/components/passport/ComplianceCheck";
 import { Colors } from "@/constants/colors";
 
 type Nav = NativeStackNavigationProp<RootStackParamList, "Passport">;
 
+const SW = Dimensions.get("window").width;
+
+// Nationalities that have a real passport template
+const REAL_PASSPORT_NATIONALITIES = new Set(["IN"]);
+
 export default function PassportScreen() {
   const navigation = useNavigation<Nav>();
   const {
-    passport, complianceRules, gtcsScore, destinationCountry, fetchPassport, setDestination,
+    passport, complianceRules, gtcsScore, destinationCountry, fetchPassport, fetchGtcs, setDestination,
   } = usePassportStore();
   const [showSelector, setShowSelector]     = useState(false);
   const [showCompliance, setShowCompliance] = useState(false);
+  const [view, setView] = useState<"real" | "digital">("real");
 
   useEffect(() => {
     fetchPassport();
+    fetchGtcs();
   }, []);
 
+  // Switch to digital view automatically if no real passport template for this nationality
+  useEffect(() => {
+    if (passport && !REAL_PASSPORT_NATIONALITIES.has(passport.nationality ?? "")) {
+      setView("digital");
+    }
+  }, [passport?.nationality]);
+
+  const hasRealPassport = REAL_PASSPORT_NATIONALITIES.has(passport?.nationality ?? "");
   const destLabel = complianceRules?.label ?? destinationCountry ?? null;
 
   return (
@@ -44,6 +60,26 @@ export default function PassportScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* View toggle (only if real passport template exists) */}
+      {hasRealPassport && (
+        <View style={styles.toggle}>
+          <TouchableOpacity
+            style={[styles.toggleBtn, view === "real" && styles.toggleBtnActive]}
+            onPress={() => setView("real")}
+          >
+            <Ionicons name="id-card-outline" size={14} color={view === "real" ? "#fff" : Colors.gray300} />
+            <Text style={[styles.toggleText, view === "real" && styles.toggleTextActive]}>Passport</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.toggleBtn, view === "digital" && styles.toggleBtnActive]}
+            onPress={() => setView("digital")}
+          >
+            <Ionicons name="phone-portrait-outline" size={14} color={view === "digital" ? "#fff" : Colors.gray300} />
+            <Text style={[styles.toggleText, view === "digital" && styles.toggleTextActive]}>Digital</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       {/* Destination pill */}
       <TouchableOpacity style={styles.destPill} onPress={() => setShowSelector(true)}>
         <Ionicons name="location-outline" size={14} color={Colors.teal} />
@@ -54,18 +90,33 @@ export default function PassportScreen() {
       </TouchableOpacity>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <PassportCard
-          passport={passport}
-          compliance={complianceRules}
-          gtcsScore={gtcsScore}
-        />
+
+        {/* Passport view — real or digital */}
+        {view === "real" && hasRealPassport ? (
+          <View style={styles.realPassportWrap}>
+            <RealPassportView passport={passport} width={SW - 32} />
+            {/* MRZ strip mock */}
+            <View style={styles.mrzStrip}>
+              <Text style={styles.mrzText} numberOfLines={2} selectable={false}>
+                {"P<IND" + (passport?.fullName?.toUpperCase().replace(/ /g, "<") ?? "<<<<<<<<") + "<<<<<<<<\n"}
+                {(passport?.passportId ?? "A0000000") + "4IND" + (passport?.dateOfBirth?.replace(/-/g, "").slice(2) ?? "000000") + "0" + "M" + (passport?.expiryDate?.replace(/-/g, "").slice(2) ?? "000000") + "0<<<<<<<<<<<<<<<<"}
+              </Text>
+            </View>
+          </View>
+        ) : (
+          <PassportCard
+            passport={passport}
+            compliance={complianceRules}
+            gtcsScore={gtcsScore}
+          />
+        )}
 
         {/* Action buttons */}
         <View style={styles.actions}>
           <TouchableOpacity
             style={styles.primaryBtn}
             onPress={() => navigation.navigate("Border", {
-              countryCode: destinationCountry ?? undefined,
+              countryCode:  destinationCountry ?? undefined,
               countryLabel: complianceRules?.label ?? undefined,
             })}
           >
@@ -78,12 +129,9 @@ export default function PassportScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Compliance check button (visible when destination selected) */}
+        {/* Compliance check button */}
         {destinationCountry && (
-          <TouchableOpacity
-            style={styles.complianceBtn}
-            onPress={() => setShowCompliance(true)}
-          >
+          <TouchableOpacity style={styles.complianceBtn} onPress={() => setShowCompliance(true)}>
             <Ionicons name="shield-checkmark-outline" size={18} color={Colors.teal} />
             <Text style={styles.complianceBtnText}>
               Check {complianceRules?.label ?? destinationCountry} Compliance
@@ -114,8 +162,13 @@ export default function PassportScreen() {
         <TouchableOpacity style={styles.gtcsLink} onPress={() => navigation.navigate("GTCS")}>
           <Ionicons name="analytics-outline" size={18} color={Colors.primary} />
           <Text style={styles.gtcsLinkText}>View GTCS Score Breakdown</Text>
-          <View style={[styles.gtcsBadge, { backgroundColor: gtcsScore >= 80 ? "#22c55e22" : "#f59e0b22", borderColor: gtcsScore >= 80 ? "#22c55e55" : "#f59e0b55" }]}>
-            <Text style={[styles.gtcsBadgeText, { color: gtcsScore >= 80 ? "#22c55e" : "#f59e0b" }]}>{gtcsScore}</Text>
+          <View style={[styles.gtcsBadge, {
+            backgroundColor: gtcsScore >= 80 ? "#22c55e22" : "#f59e0b22",
+            borderColor:     gtcsScore >= 80 ? "#22c55e55" : "#f59e0b55",
+          }]}>
+            <Text style={[styles.gtcsBadgeText, { color: gtcsScore >= 80 ? "#22c55e" : "#f59e0b" }]}>
+              {gtcsScore}
+            </Text>
           </View>
         </TouchableOpacity>
 
@@ -145,13 +198,42 @@ const styles = StyleSheet.create({
     paddingTop: 60, paddingBottom: 12, paddingHorizontal: 24,
   },
   title: { color: Colors.white, fontSize: 18, fontWeight: "800" },
+
+  toggle: {
+    flexDirection: "row", alignSelf: "center", gap: 0,
+    backgroundColor: "rgba(255,255,255,0.1)", borderRadius: 20,
+    padding: 3, marginBottom: 10,
+  },
+  toggleBtn: {
+    flexDirection: "row", alignItems: "center", gap: 5,
+    paddingHorizontal: 16, paddingVertical: 7, borderRadius: 18,
+  },
+  toggleBtnActive: { backgroundColor: Colors.primary },
+  toggleText:      { color: Colors.gray300, fontSize: 13, fontWeight: "600" },
+  toggleTextActive:{ color: "#fff" },
+
   destPill: {
     flexDirection: "row", alignItems: "center", gap: 6,
     alignSelf: "center", backgroundColor: "rgba(255,255,255,0.10)",
     borderRadius: 20, paddingHorizontal: 14, paddingVertical: 7, marginBottom: 16,
   },
   destText: { color: Colors.white, fontSize: 13, fontWeight: "600" },
-  scroll: { paddingHorizontal: 16, paddingBottom: 48 },
+  scroll:   { paddingHorizontal: 16, paddingBottom: 48 },
+
+  realPassportWrap: {
+    borderRadius: 14, overflow: "hidden",
+    elevation: 12, shadowColor: "#000",
+    shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 6 },
+  },
+  mrzStrip: {
+    backgroundColor: "#e8f0fe", paddingHorizontal: 12, paddingVertical: 10,
+    borderTopWidth: 1, borderTopColor: "#c0cce0",
+  },
+  mrzText: {
+    fontFamily: "monospace", fontSize: 9, color: "#334155",
+    letterSpacing: 0.5, lineHeight: 14,
+  },
+
   actions: { flexDirection: "row", gap: 12, marginTop: 20 },
   primaryBtn: {
     flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center",
@@ -164,29 +246,30 @@ const styles = StyleSheet.create({
     borderWidth: 1.5, borderColor: Colors.primary,
   },
   secondaryBtnText: { color: Colors.primary, fontSize: 14, fontWeight: "700" },
+
   complianceBtn: {
     flexDirection: "row", alignItems: "center", gap: 10,
     backgroundColor: Colors.teal + "15", borderRadius: 14, padding: 14, marginTop: 12,
     borderWidth: 1, borderColor: Colors.teal + "40",
   },
   complianceBtnText: { flex: 1, color: Colors.teal, fontSize: 14, fontWeight: "700" },
+
   infoCard: {
     marginTop: 16, backgroundColor: "rgba(255,255,255,0.08)",
-    borderRadius: 14, padding: 16,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.12)",
+    borderRadius: 14, padding: 16, borderWidth: 1, borderColor: "rgba(255,255,255,0.12)",
   },
-  infoRow:     { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8 },
-  infoIcon:    { fontSize: 32 },
-  infoTitle:   { color: Colors.white, fontSize: 15, fontWeight: "700" },
-  infoSub:     { color: Colors.gray300, fontSize: 12, marginTop: 3 },
-  entryReqs:   { color: Colors.gray300, fontSize: 12, lineHeight: 18, marginTop: 4 },
+  infoRow:   { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8 },
+  infoIcon:  { fontSize: 32 },
+  infoTitle: { color: Colors.white, fontSize: 15, fontWeight: "700" },
+  infoSub:   { color: Colors.gray300, fontSize: 12, marginTop: 3 },
+  entryReqs: { color: Colors.gray300, fontSize: 12, lineHeight: 18, marginTop: 4 },
+
   gtcsLink: {
     flexDirection: "row", alignItems: "center", gap: 10,
     backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 12,
-    padding: 14, marginTop: 12,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.10)",
+    padding: 14, marginTop: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.10)",
   },
-  gtcsLinkText: { flex: 1, color: Colors.white, fontSize: 14, fontWeight: "600" },
-  gtcsBadge:    { borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
-  gtcsBadgeText:{ fontSize: 14, fontWeight: "800" },
+  gtcsLinkText:  { flex: 1, color: Colors.white, fontSize: 14, fontWeight: "600" },
+  gtcsBadge:     { borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
+  gtcsBadgeText: { fontSize: 14, fontWeight: "800" },
 });

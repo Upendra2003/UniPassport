@@ -7,6 +7,7 @@ import base64, os, uuid
 
 from app.extensions import limiter
 from app.services.jwt_service import decode_token, is_blacklisted
+from app.services.gtcs_engine import calculate_gtcs
 from app.models.visa import new_visa
 
 visa_bp = Blueprint("visa", __name__)
@@ -85,8 +86,10 @@ def apply_visa():
     if not passport:
         return jsonify({"error": "Passport not found"}), 404
 
-    gtcs_score = 82
-    min_score = GTCS_MINIMUMS.get(country_code, 50)
+    user       = db.users.find_one({"_id": __import__("bson").ObjectId(request.user_id)})
+    gtcs_data  = calculate_gtcs(passport, user or {}, db)
+    gtcs_score = gtcs_data["score"]
+    min_score  = GTCS_MINIMUMS.get(country_code, 50)
     if gtcs_score < min_score:
         return jsonify({"error": f"GTCS score {gtcs_score} below minimum {min_score} required for {COUNTRY_LABELS.get(country_code, country_code)}"}), 422
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, FlatList,
-  ActivityIndicator,
+  ActivityIndicator, RefreshControl,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
@@ -13,98 +13,103 @@ import { Colors } from "@/constants/colors";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-type Filter = "All" | "Active" | "Pending" | "Expired";
-const FILTERS: Filter[] = ["All", "Active", "Pending", "Expired"];
+type Tab = "Active" | "Pending" | "Expired";
+const TABS: Tab[] = ["Active", "Pending", "Expired"];
 
-const STATUS_COLORS: Record<string, string> = {
-  approved: "#22c55e",
-  pending: "#f59e0b",
-  rejected: "#ef4444",
-  expired: "#64748b",
-  cancelled: "#64748b",
+const STATUS_META: Record<string, { color: string; bg: string; label: string }> = {
+  approved:  { color: "#22c55e", bg: "#22c55e18", label: "Active"     },
+  pending:   { color: "#f59e0b", bg: "#f59e0b18", label: "Pending"    },
+  rejected:  { color: "#ef4444", bg: "#ef444418", label: "Rejected"   },
+  expired:   { color: "#64748b", bg: "#64748b18", label: "Expired"    },
+  cancelled: { color: "#64748b", bg: "#64748b18", label: "Cancelled"  },
 };
 
-const TYPE_ICONS: Record<string, string> = {
-  Tourism: "✈️", Business: "💼", Education: "🎓", Medical: "🏥",
-};
+function filterVisas(visas: Visa[], tab: Tab): Visa[] {
+  if (tab === "Active")  return visas.filter((v) => v.status === "approved");
+  if (tab === "Pending") return visas.filter((v) => v.status === "pending");
+  return visas.filter((v) => ["expired", "cancelled", "rejected"].includes(v.status));
+}
 
-function filterVisas(visas: Visa[], f: Filter): Visa[] {
-  if (f === "All") return visas;
-  if (f === "Active") return visas.filter((v) => v.status === "approved" && (v.daysRemaining ?? 0) > 0);
-  if (f === "Pending") return visas.filter((v) => v.status === "pending");
-  return visas.filter((v) => v.status === "expired" || v.status === "cancelled");
+function countTab(visas: Visa[], tab: Tab): number {
+  return filterVisas(visas, tab).length;
 }
 
 function VisaCard({ visa, onPress }: { visa: Visa; onPress: () => void }) {
-  const statusColor = STATUS_COLORS[visa.status] ?? "#64748b";
-  const progress =
-    visa.status === "approved" && visa.daysRemaining != null
-      ? Math.min(1, visa.daysRemaining / (visa.stayDuration || 1))
-      : 0;
+  const meta    = STATUS_META[visa.status] ?? STATUS_META.expired;
+  const urgency = visa.daysRemaining != null && visa.daysRemaining < 30;
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
-      {/* Header row */}
-      <View style={styles.cardHeader}>
-        <Text style={styles.cardFlag}>{visa.flag}</Text>
-        <View style={{ flex: 1, marginLeft: 10 }}>
-          <Text style={styles.cardCountry}>{visa.countryLabel}</Text>
-          <Text style={styles.cardType}>
-            {TYPE_ICONS[visa.visaType] ?? "📄"} {visa.visaType}
+    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.82}>
+      {/* Left: flag + country info */}
+      <View style={styles.cardLeft}>
+        <Text style={styles.flag}>{visa.flag}</Text>
+      </View>
+
+      {/* Center: country, type, dates */}
+      <View style={styles.cardCenter}>
+        <Text style={styles.country} numberOfLines={1}>{visa.countryLabel}</Text>
+        <Text style={styles.visaType}>{visa.visaType} Visa</Text>
+        {visa.passportId && (
+          <Text style={styles.passportRef} numberOfLines={1}>
+            Passport: {visa.passportId}
           </Text>
-        </View>
-        <View style={[styles.statusBadge, { backgroundColor: statusColor + "22", borderColor: statusColor + "55" }]}>
-          <Text style={[styles.statusText, { color: statusColor }]}>
-            {visa.status.charAt(0).toUpperCase() + visa.status.slice(1)}
-          </Text>
+        )}
+        <View style={styles.dateRow}>
+          {visa.issueDate && (
+            <Text style={styles.dateChip}>
+              {new Date(visa.issueDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+            </Text>
+          )}
+          {visa.issueDate && visa.expiryDate && (
+            <Text style={styles.dateSep}>→</Text>
+          )}
+          {visa.expiryDate && (
+            <Text style={[styles.dateChip, urgency && { color: "#ef4444" }]}>
+              {new Date(visa.expiryDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}
+            </Text>
+          )}
+          {!visa.issueDate && (
+            <Text style={styles.dateChip}>~{visa.estimatedProcessingDays}d processing</Text>
+          )}
         </View>
       </View>
 
-      {/* Days remaining */}
-      {visa.status === "approved" && visa.daysRemaining != null && (
-        <View style={styles.progressSection}>
-          <View style={styles.progressRow}>
-            <Text style={styles.progressLabel}>{visa.daysRemaining} days remaining</Text>
-            <Text style={styles.progressPct}>{visa.stayDuration}d total</Text>
-          </View>
-          <View style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${progress * 100}%` as any, backgroundColor: progress < 0.25 ? "#ef4444" : "#22c55e" }]} />
-          </View>
+      {/* Right: status + days */}
+      <View style={styles.cardRight}>
+        <View style={[styles.statusChip, { backgroundColor: meta.bg }]}>
+          <Text style={[styles.statusText, { color: meta.color }]}>{meta.label}</Text>
         </View>
-      )}
-
-      {/* Dates */}
-      <View style={styles.cardDates}>
-        {visa.issueDate && (
-          <Text style={styles.dateText}>
-            Issued: {new Date(visa.issueDate).toLocaleDateString()}
-          </Text>
+        {visa.status === "approved" && visa.daysRemaining != null && (
+          <View style={[styles.daysChip, { backgroundColor: urgency ? "#ef444418" : "#22c55e18" }]}>
+            <Text style={[styles.daysText, { color: urgency ? "#ef4444" : "#22c55e" }]}>
+              {visa.daysRemaining}d left
+            </Text>
+          </View>
         )}
-        {visa.expiryDate && (
-          <Text style={styles.dateText}>
-            Expires: {new Date(visa.expiryDate).toLocaleDateString()}
-          </Text>
-        )}
-        {!visa.issueDate && (
-          <Text style={styles.dateText}>
-            Est. {visa.estimatedProcessingDays}d processing
-          </Text>
-        )}
+        <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.3)" style={{ marginTop: 4 }} />
       </View>
     </TouchableOpacity>
   );
 }
 
-function EmptyState() {
+function EmptyState({ tab }: { tab: Tab }) {
   const navigation = useNavigation<Nav>();
+  const msgs: Record<Tab, { icon: string; title: string; sub: string }> = {
+    Active:  { icon: "✈️",  title: "No active visas",  sub: "Approved visas will appear here" },
+    Pending: { icon: "⏳",  title: "No pending visas", sub: "Applications you've submitted will appear here" },
+    Expired: { icon: "📁",  title: "No expired visas", sub: "Past visas will be archived here" },
+  };
+  const { icon, title, sub } = msgs[tab];
   return (
     <View style={styles.empty}>
-      <Text style={styles.emptyIcon}>🛂</Text>
-      <Text style={styles.emptyTitle}>No visas yet</Text>
-      <Text style={styles.emptySub}>Apply for your first visa to start travelling</Text>
-      <TouchableOpacity style={styles.emptyBtn} onPress={() => navigation.navigate("ApplyVisa")}>
-        <Text style={styles.emptyBtnText}>Apply Now</Text>
-      </TouchableOpacity>
+      <Text style={styles.emptyIcon}>{icon}</Text>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptySub}>{sub}</Text>
+      {tab === "Active" && (
+        <TouchableOpacity style={styles.emptyBtn} onPress={() => navigation.navigate("ApplyVisa")}>
+          <Text style={styles.emptyBtnText}>Apply Now</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 }
@@ -112,11 +117,18 @@ function EmptyState() {
 export default function VisaListScreen() {
   const navigation = useNavigation<Nav>();
   const { visas, isLoading, fetchVisas } = useVisaStore();
-  const [filter, setFilter] = useState<Filter>("All");
+  const [tab, setTab] = useState<Tab>("Active");
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => { fetchVisas(); }, []);
 
-  const filtered = filterVisas(visas, filter);
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchVisas().catch(() => {});
+    setRefreshing(false);
+  };
+
+  const filtered = filterVisas(visas, tab);
 
   return (
     <View style={styles.root}>
@@ -128,98 +140,118 @@ export default function VisaListScreen() {
           <Ionicons name="arrow-back" size={24} color={Colors.white} />
         </TouchableOpacity>
         <Text style={styles.title}>My Visas</Text>
-        <View style={{ width: 24 }} />
+        <TouchableOpacity onPress={() => navigation.navigate("ApplyVisa")}>
+          <Ionicons name="add-circle-outline" size={26} color={Colors.primary} />
+        </TouchableOpacity>
       </View>
 
-      {/* Filter tabs */}
-      <View style={styles.tabs}>
-        {FILTERS.map((f) => (
-          <TouchableOpacity
-            key={f}
-            style={[styles.tab, filter === f && styles.tabActive]}
-            onPress={() => setFilter(f)}
-          >
-            <Text style={[styles.tabText, filter === f && styles.tabTextActive]}>{f}</Text>
-          </TouchableOpacity>
-        ))}
+      {/* Tab bar */}
+      <View style={styles.tabBar}>
+        {TABS.map((t) => {
+          const count   = countTab(visas, t);
+          const active  = tab === t;
+          return (
+            <TouchableOpacity
+              key={t}
+              style={[styles.tab, active && styles.tabActive]}
+              onPress={() => setTab(t)}
+            >
+              <Text style={[styles.tabText, active && styles.tabTextActive]}>{t}</Text>
+              {count > 0 && (
+                <View style={[styles.tabBadge, { backgroundColor: active ? "#ffffff30" : Colors.primary + "30" }]}>
+                  <Text style={[styles.tabBadgeText, { color: active ? "#fff" : Colors.primary }]}>{count}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          );
+        })}
       </View>
 
       {isLoading && visas.length === 0 ? (
-        <ActivityIndicator color={Colors.primary} style={{ marginTop: 60 }} />
+        <ActivityIndicator color={Colors.primary} style={{ marginTop: 60 }} size="large" />
       ) : (
         <FlatList
           data={filtered}
           keyExtractor={(v) => v._id}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, filtered.length === 0 && styles.listEmpty]}
           renderItem={({ item }) => (
             <VisaCard
               visa={item}
               onPress={() => navigation.navigate("VisaDetail", { visaId: item._id })}
             />
           )}
-          ListEmptyComponent={<EmptyState />}
+          ListEmptyComponent={<EmptyState tab={tab} />}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />
+          }
         />
       )}
-
-      {/* FAB */}
-      <TouchableOpacity style={styles.fab} onPress={() => navigation.navigate("ApplyVisa")}>
-        <Ionicons name="add" size={28} color={Colors.white} />
-      </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.navy },
+  root:   { flex: 1, backgroundColor: Colors.navy },
   header: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
     paddingTop: 60, paddingBottom: 16, paddingHorizontal: 24,
   },
   title: { color: Colors.white, fontSize: 20, fontWeight: "800" },
-  tabs: { flexDirection: "row", paddingHorizontal: 16, gap: 8, marginBottom: 12 },
+
+  tabBar: {
+    flexDirection: "row", paddingHorizontal: 16, gap: 8, marginBottom: 16,
+  },
   tab: {
-    paddingHorizontal: 16, paddingVertical: 7, borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center",
+    gap: 6, paddingVertical: 10, borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.1)",
   },
-  tabActive: { backgroundColor: Colors.primary },
-  tabText: { color: Colors.gray300, fontSize: 13, fontWeight: "600" },
-  tabTextActive: { color: Colors.white },
-  list: { paddingHorizontal: 16, paddingBottom: 100 },
+  tabActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  tabText:       { color: Colors.gray300, fontSize: 13, fontWeight: "600" },
+  tabTextActive: { color: "#fff" },
+  tabBadge: {
+    minWidth: 18, height: 18, borderRadius: 9,
+    alignItems: "center", justifyContent: "center", paddingHorizontal: 4,
+  },
+  tabBadgeText: { fontSize: 10, fontWeight: "800" },
+
+  list:      { paddingHorizontal: 16, paddingBottom: 32, gap: 10 },
+  listEmpty: { flexGrow: 1 },
+
   card: {
-    backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 16, padding: 16,
-    marginBottom: 12, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)",
+    flexDirection: "row", alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 16,
+    padding: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)",
+    gap: 12,
   },
-  cardHeader: { flexDirection: "row", alignItems: "center" },
-  cardFlag: { fontSize: 32 },
-  cardCountry: { color: Colors.white, fontSize: 16, fontWeight: "700" },
-  cardType: { color: Colors.gray300, fontSize: 13, marginTop: 2 },
-  statusBadge: {
-    borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4,
-  },
-  statusText: { fontSize: 12, fontWeight: "700" },
-  progressSection: { marginTop: 14 },
-  progressRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
-  progressLabel: { color: Colors.white, fontSize: 12, fontWeight: "600" },
-  progressPct: { color: Colors.gray500, fontSize: 12 },
-  progressTrack: {
-    height: 5, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 3, overflow: "hidden",
-  },
-  progressFill: { height: 5, borderRadius: 3 },
-  cardDates: { flexDirection: "row", justifyContent: "space-between", marginTop: 12 },
-  dateText: { color: Colors.gray500, fontSize: 11 },
-  empty: { alignItems: "center", paddingTop: 80, paddingHorizontal: 40 },
-  emptyIcon: { fontSize: 64, marginBottom: 16 },
-  emptyTitle: { color: Colors.white, fontSize: 20, fontWeight: "800", marginBottom: 8 },
-  emptySub: { color: Colors.gray300, fontSize: 14, textAlign: "center", lineHeight: 22 },
+  cardLeft:   { alignItems: "center" },
+  flag:       { fontSize: 36 },
+  cardCenter: { flex: 1, gap: 3 },
+  country:    { color: Colors.white, fontSize: 15, fontWeight: "700" },
+  visaType:   { color: Colors.gray300, fontSize: 12, fontWeight: "600" },
+  passportRef:{ color: "rgba(255,255,255,0.35)", fontSize: 10 },
+  dateRow:    { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+  dateChip:   { color: "rgba(255,255,255,0.55)", fontSize: 10, fontWeight: "600" },
+  dateSep:    { color: "rgba(255,255,255,0.3)", fontSize: 10 },
+
+  cardRight:  { alignItems: "flex-end", gap: 6 },
+  statusChip: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
+  statusText: { fontSize: 11, fontWeight: "700" },
+  daysChip:   { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  daysText:   { fontSize: 10, fontWeight: "800" },
+
+  empty:       { flex: 1, alignItems: "center", justifyContent: "center", padding: 40 },
+  emptyIcon:   { fontSize: 56, marginBottom: 16 },
+  emptyTitle:  { color: Colors.white, fontSize: 19, fontWeight: "800", marginBottom: 8 },
+  emptySub:    { color: Colors.gray300, fontSize: 14, textAlign: "center", lineHeight: 22 },
   emptyBtn: {
-    marginTop: 24, backgroundColor: Colors.primary, borderRadius: 14,
+    marginTop: 20, backgroundColor: Colors.primary, borderRadius: 14,
     paddingHorizontal: 28, paddingVertical: 12,
   },
   emptyBtnText: { color: Colors.white, fontSize: 15, fontWeight: "700" },
-  fab: {
-    position: "absolute", bottom: 32, right: 24, width: 60, height: 60, borderRadius: 30,
-    backgroundColor: Colors.primary, alignItems: "center", justifyContent: "center",
-    elevation: 8, shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
-  },
 });

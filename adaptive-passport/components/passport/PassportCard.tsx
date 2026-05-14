@@ -11,7 +11,6 @@ interface Props {
   gtcsScore?: number;
 }
 
-const DEFAULT_THEME = { primary: "#1D4ED8", bg: "#0F2D5C", text: "#FFFFFF", accent: "#14B8A6" };
 const DEFAULT_TRANS: Record<string, string> = {
   name: "Full Name",
   passport_id: "Passport No.",
@@ -23,6 +22,23 @@ const DEFAULT_BADGES: Badge[] = [
   { id: "signed",    label: "Ed25519 Signed",  color: "#14B8A6" },
   { id: "biometric", label: "Biometric Ready", color: "#14B8A6" },
 ];
+
+// Nationality-based default themes (shown when no destination is selected)
+const NATIONALITY_THEMES: Record<string, { flag: string; primary: string; bg: string; accent: string }> = {
+  IN: { flag: "🇮🇳", primary: "#FF9933", bg: "#002868", accent: "#138808" },
+  AE: { flag: "🇦🇪", primary: "#FFFFFF", bg: "#006233", accent: "#EF3340" },
+  US: { flag: "🇺🇸", primary: "#B22234", bg: "#3C3B6E", accent: "#FFFFFF" },
+  GB: { flag: "🇬🇧", primary: "#FFFFFF", bg: "#00247D", accent: "#CF142B" },
+  JP: { flag: "🇯🇵", primary: "#BC002D", bg: "#1a1a1a", accent: "#BC002D" },
+  DE: { flag: "🇩🇪", primary: "#FFCE00", bg: "#1a1a1a", accent: "#DD0000" },
+};
+
+function getNationalityTheme(nationality: string | undefined) {
+  const n = (nationality ?? "").toUpperCase();
+  const t = NATIONALITY_THEMES[n];
+  if (!t) return { flag: "🌍", theme: { primary: "#1D4ED8", bg: "#0F2D5C", text: "#FFFFFF", accent: "#14B8A6" } };
+  return { flag: t.flag, theme: { primary: t.primary, bg: t.bg, text: "#FFFFFF", accent: t.accent } };
+}
 
 // ── GTCS Ring ─────────────────────────────────────────────────────────────────
 
@@ -110,21 +126,23 @@ const wm = StyleSheet.create({
 
 // ── Passport Card ─────────────────────────────────────────────────────────────
 
-export function PassportCard({ passport, compliance, compact = false, gtcsScore = 82 }: Props) {
+export function PassportCard({ passport, compliance, compact = false, gtcsScore = 0 }: Props) {
   const opacity = useRef(new Animated.Value(1)).current;
   const scale   = useRef(new Animated.Value(1)).current;
   const isFirstRender = useRef(true);
 
-  const [theme,  setTheme]  = useState(compliance?.theme ?? DEFAULT_THEME);
+  const natDefault = getNationalityTheme(passport?.nationality);
+  const [theme,  setTheme]  = useState(compliance?.theme ?? natDefault.theme);
   const [trans,  setTrans]  = useState(compliance?.translations ?? DEFAULT_TRANS);
   const [badges, setBadges] = useState<Badge[]>(compliance?.badges ?? DEFAULT_BADGES);
-  const [flag,   setFlag]   = useState(compliance?.flag ?? "🌍");
+  const [flag,   setFlag]   = useState(compliance?.flag ?? natDefault.flag);
 
   useEffect(() => {
-    const newTheme  = compliance?.theme ?? DEFAULT_THEME;
+    const natDef    = getNationalityTheme(passport?.nationality);
+    const newTheme  = compliance?.theme ?? natDef.theme;
     const newTrans  = compliance?.translations ?? DEFAULT_TRANS;
     const newBadges = compliance?.badges ?? DEFAULT_BADGES;
-    const newFlag   = compliance?.flag ?? "🌍";
+    const newFlag   = compliance?.flag ?? natDef.flag;
 
     if (isFirstRender.current) {
       isFirstRender.current = false;
