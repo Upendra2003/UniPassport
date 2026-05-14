@@ -1,0 +1,37 @@
+from flask import Flask
+from flask_cors import CORS
+from pymongo import MongoClient
+
+from config import Config
+
+mongo_client: MongoClient = None
+db = None
+
+
+def create_app() -> Flask:
+    app = Flask(__name__)
+    app.config.from_object(Config)
+
+    CORS(app, origins=Config.CORS_ORIGINS)
+
+    global mongo_client, db
+    mongo_client = MongoClient(Config.MONGO_URI)
+    db = mongo_client.get_default_database()
+
+    # Ensure indexes
+    db.users.create_index("email", unique=True)
+    db.passports.create_index("userId", unique=True)
+    db.passports.create_index("passportId", unique=True)
+    db.token_blacklist.create_index("token", unique=True)
+
+    from app.routes.auth import auth_bp
+    from app.routes.biometric import biometric_bp
+
+    app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(biometric_bp, url_prefix="/biometric")
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    return app

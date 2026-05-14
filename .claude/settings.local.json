@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\backend\\\\app\\\\models\")",
+      "Bash(Out-Null)",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\backend\\\\app\\\\routes\")",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\backend\\\\app\\\\services\")",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\backend\\\\app\\\\utils\")",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\adaptive-passport\\\\app\\\\\\(auth\\)\")",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\adaptive-passport\\\\stores\")",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\adaptive-passport\\\\services\")",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\adaptive-passport\\\\components\\\\ui\")",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\adaptive-passport\\\\constants\")",
+      "Bash(Write-Output \"Directories created\")",
+      "PowerShell(New-Item *)",
+      "PowerShell(Get-ChildItem -Recurse \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\" | Where-Object { !$_.PSIsContainer } | Select-Object FullName | ForEach-Object { $_.FullName.Replace\\(\"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\\", \"\"\\) })",
+      "Bash(npm install *)",
+      "Bash(npm view *)",
+      "Bash(npx expo *)",
+      "Bash(node -e ' *)",
+      "Bash(node *)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('main:', d.get\\('main',''\\), '\\\\nexports:', list\\(d.get\\('exports',{}\\).keys\\(\\)\\)[:5]\\)\")",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('version:', d['version']\\); e=d.get\\('exports',{}\\); print\\('exports:', list\\(e.keys\\(\\)\\)[:8]\\)\")",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('version:', d.get\\('version','?'\\)\\)\")",
+      "Bash(npm uninstall *)",
+      "Bash(python3 -c \"import sys,json; v=json.load\\(sys.stdin\\); print\\('latest worklets versions:', v[-5:]\\)\")",
+      "PowerShell(Get-ChildItem \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\adaptive-passport\" -Name -File | Where-Object { $_ -match \"metro|tsconfig|babel\" })"
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+import "react-native-url-polyfill/auto";
+import { registerRootComponent } from "expo";
+import React, { useEffect } from "react";
+import { View } from "react-native";
+import { NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+import { useAuthStore } from "./stores/authStore";
+import RegisterScreen from "./app/(auth)/register";
+import LoginScreen from "./app/(auth)/login";
+import FaceCaptureScreen from "./app/(auth)/face-capture";
+import FingerprintScreen from "./app/(auth)/fingerprint";
+import HomeScreen from "./app/(main)/home";
+
+export type RootStackParamList = {
+  Register: undefined;
+  Login: undefined;
+  FaceCapture: undefined;
+  Fingerprint: undefined;
+  Home: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+const queryClient = new QueryClient();
+
+function RootNavigator() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+
+  return (
+    <Stack.Navigator
+      screenOptions={{ headerShown: false, animation: "slide_from_right" }}
+      initialRouteName={isAuthenticated ? "Home" : "Register"}
+    >
+      <Stack.Screen name="Register" component={RegisterScreen} />
+      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="FaceCapture" component={FaceCaptureScreen} />
+      <Stack.Screen name="Fingerprint" component={FingerprintScreen} />
+      <Stack.Screen name="Home" component={HomeScreen} />
+    </Stack.Navigator>
+  );
+}
+
+export default function App() {
+  const hydrate = useAuthStore((s) => s.hydrate);
+  const isHydrated = useAuthStore((s) => s.isHydrated);
+
+  useEffect(() => {
+    hydrate();
+  }, []);
+
+  if (!isHydrated) return <View style={{ flex: 1, backgroundColor: "#0F2D5C" }} />;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <NavigationContainer>
+          <RootNavigator />
+        </NavigationContainer>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+registerRootComponent(App);

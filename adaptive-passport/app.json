@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Adaptive Passport",
+    "slug": "adaptive-passport",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "adaptive-passport",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Used for face biometric enrollment.",
+        "NSFaceIDUsageDescription": "Used for biometric authentication."
+      }
+    },
+    "android": {
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
+    },
+    "plugins": [
+      "expo-camera",
+      [
+        "expo-local-authentication",
+        { "faceIDPermission": "Allow Adaptive Passport to use Face ID." }
+      ]
+    ]
+  }
+}
