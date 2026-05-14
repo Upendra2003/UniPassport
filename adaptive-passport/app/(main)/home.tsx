@@ -89,11 +89,11 @@ export default function HomeScreen() {
         {/* Quick actions */}
         <View style={styles.quickActions}>
           {[
-            { icon: "document-text-outline", label: "Apply Visa", color: "#6366f1" },
-            { icon: "shield-outline", label: "Border Mode", color: Colors.teal },
-            { icon: "share-social-outline", label: "Share", color: Colors.primary },
+            { icon: "document-text-outline", label: "Apply Visa",  color: "#6366f1", screen: "ApplyVisa" as const },
+            { icon: "list-outline",          label: "My Visas",    color: Colors.teal, screen: "VisaList" as const },
+            { icon: "share-social-outline",  label: "Share",       color: Colors.primary, screen: "Passport" as const },
           ].map((a) => (
-            <TouchableOpacity key={a.label} style={styles.qaItem} activeOpacity={0.75}>
+            <TouchableOpacity key={a.label} style={styles.qaItem} activeOpacity={0.75} onPress={() => navigation.navigate(a.screen)}>
               <View style={[styles.qaIcon, { backgroundColor: a.color + "25" }]}>
                 <Ionicons name={a.icon as any} size={22} color={a.color} />
               </View>
