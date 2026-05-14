@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { useAuthStore } from "./stores/authStore";
+import { usePassportStore } from "./stores/passportStore";
 import { notificationService } from "./services/notificationService";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
@@ -94,9 +95,11 @@ export default function App() {
   const hydrate     = useAuthStore((s) => s.hydrate);
   const isHydrated  = useAuthStore((s) => s.isHydrated);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const loadProfilePhoto = usePassportStore((s) => s.loadProfilePhoto);
 
   useEffect(() => {
     hydrate();
+    loadProfilePhoto();
   }, []);
 
   useEffect(() => {

@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView, Switch,
-  Modal, TextInput, Alert, ActivityIndicator,
+  Modal, TextInput, Alert, ActivityIndicator, Image,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../App";
+import * as ImagePicker from "expo-image-picker";
+import * as FileSystem from "expo-file-system/legacy";
 import { useProfileStore } from "@/stores/profileStore";
 import { usePassportStore } from "@/stores/passportStore";
 import { useAuthStore } from "@/stores/authStore";
@@ -240,12 +242,32 @@ const th = StyleSheet.create({
 export default function ProfileScreen() {
   const navigation = useNavigation<Nav>();
   const { profile, documents, loading, fetchProfile, updateProfile, fetchDocuments, deleteDocument } = useProfileStore();
-  const { gtcsScore } = usePassportStore();
+  const { gtcsScore, profilePhotoUri, setProfilePhotoUri } = usePassportStore();
   const { refreshToken, logout } = useAuthStore();
 
   const [notifs,   setNotifs]   = useState(true);
   const [bioLogin, setBioLogin] = useState(true);
   const [editField, setEditField] = useState<{ key: "fullName" | "phone" | "homeAddress"; label: string } | null>(null);
+
+  async function handlePickPhoto() {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Permission required", "Please allow photo library access in your device settings to upload a photo.");
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [3, 4],
+      quality: 0.85,
+    });
+    if (!result.canceled && result.assets[0]) {
+      const src = result.assets[0].uri;
+      const dest = `${FileSystem.documentDirectory}profile_photo.jpg`;
+      await FileSystem.copyAsync({ from: src, to: dest });
+      setProfilePhotoUri(dest);
+    }
+  }
 
   useEffect(() => {
     fetchProfile();
@@ -309,14 +331,21 @@ export default function ProfileScreen() {
 
         {/* Identity card */}
         <View style={styles.identityCard}>
-          <View style={styles.avatarCircle}>
-            <Ionicons name="person" size={38} color={Colors.primary} />
+          <TouchableOpacity onPress={handlePickPhoto} style={styles.avatarCircle} activeOpacity={0.8}>
+            {profilePhotoUri ? (
+              <Image source={{ uri: profilePhotoUri }} style={styles.avatarPhoto} />
+            ) : (
+              <Ionicons name="person" size={38} color={Colors.primary} />
+            )}
+            <View style={styles.avatarCamera}>
+              <Ionicons name="camera" size={10} color="#fff" />
+            </View>
             {bio?.faceVerified && (
               <View style={styles.avatarBadge}>
                 <Ionicons name="shield-checkmark" size={10} color="#fff" />
               </View>
             )}
-          </View>
+          </TouchableOpacity>
           <View style={styles.identityInfo}>
             <Text style={styles.idName}>{user?.fullName ?? "—"}</Text>
             <Text style={styles.idPassport}>{passport?.passportId ?? "—"}</Text>
@@ -496,9 +525,18 @@ const styles = StyleSheet.create({
     width: 64, height: 64, borderRadius: 32,
     backgroundColor: Colors.primary + "15", alignItems: "center", justifyContent: "center",
     borderWidth: 2, borderColor: Colors.primary + "40",
+    overflow: "hidden",
+  },
+  avatarPhoto: {
+    width: "100%", height: "100%",
+  },
+  avatarCamera: {
+    position: "absolute", bottom: 0, left: 0, right: 0,
+    height: 20, backgroundColor: "rgba(0,0,0,0.45)",
+    alignItems: "center", justifyContent: "center",
   },
   avatarBadge: {
-    position: "absolute", bottom: 0, right: 0, width: 20, height: 20, borderRadius: 10,
+    position: "absolute", top: 0, right: 0, width: 18, height: 18, borderRadius: 9,
     backgroundColor: "#22c55e", alignItems: "center", justifyContent: "center",
     borderWidth: 2, borderColor: Colors.white,
   },

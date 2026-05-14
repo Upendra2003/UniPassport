@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, Image, Dimensions, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { PassportData } from "@/stores/passportStore";
+import { usePassportStore } from "@/stores/passportStore";
 
 const PASSPORT_ASSETS: Record<string, any> = {
   IN: require("../../assets/indian_passport.png"),
@@ -30,15 +31,15 @@ const ASPECT: Record<string, number> = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const IN_FIELDS = {
-  passportNo:   { top: 0.18, left: 0.68 },
-  surname:      { top: 0.36, left: 0.28 },
-  givenNames:   { top: 0.46, left: 0.28 },
-  dateOfBirth:  { top: 0.57, left: 0.28 },
-  sex:          { top: 0.57, left: 0.52 },
-  dateOfIssue:  { top: 0.57, left: 0.66 },
-  placeOfBirth: { top: 0.68, left: 0.28 },
-  placeOfIssue: { top: 0.79, left: 0.28 },
-  dateOfExpiry: { top: 0.79, left: 0.66 },
+  passportNo:   { top: 0.16, left: 0.77 },
+  surname:      { top: 0.26, left: 0.32 },
+  givenNames:   { top: 0.36, left: 0.32 },
+  dateOfBirth:  { top: 0.45, left: 0.32 },
+  sex:          { top: 0.45, left: 0.6 },
+  dateOfIssue:  { top: 0.45, left: 0.66 },
+  placeOfBirth: { top: 0.55, left: 0.32 },
+  placeOfIssue: { top: 0.65, left: 0.32 },
+  dateOfExpiry: { top: 0.65, left: 0.66 },
 };
 
 // ── UAE passport layout ───────────────────────────────────────────────────────
@@ -73,14 +74,16 @@ function fmtDate(val: string | undefined): string {
 interface Props {
   passport: PassportData | null;
   width?: number;
+  nationalityOverride?: string | null;
 }
 
-export function RealPassportView({ passport, width }: Props) {
+export function RealPassportView({ passport, width, nationalityOverride }: Props) {
   const screenW = Dimensions.get("window").width;
   const W = width ?? screenW - 32;
+  const profilePhotoUri = usePassportStore((s) => s.profilePhotoUri);
 
-  // Always resolve a nationality — default to IN so we always show a real card
-  const nat   = (passport?.nationality ?? "IN").toUpperCase();
+  // nationalityOverride lets the passport screen swap template when a destination is selected
+  const nat   = (nationalityOverride ?? passport?.nationality ?? "IN").toUpperCase();
   const resolvedNat = PASSPORT_ASSETS[nat] ? nat : "IN";
   const asset       = PASSPORT_ASSETS[resolvedNat];
   const H           = Math.round(W / (ASPECT[resolvedNat] ?? ASPECT.IN));
@@ -130,21 +133,29 @@ export function RealPassportView({ passport, width }: Props) {
         resizeMode="stretch"
       />
 
-      {/* Photo placeholder (left column, ~26% width) */}
-      <View style={[styles.photoBox, { width: W * 0.23, height: H * 0.40, top: H * 0.38, left: W * 0.02 }]}>
-        <Ionicons name="person" size={W * 0.10} color="rgba(15,45,92,0.25)" />
+      {/* Photo box (left column) */}
+      <View style={[styles.photoBox, { width: W * 0.23, height: H * 0.5, top: H * 0.24, left: W * 0.055 }]}>
+        {profilePhotoUri ? (
+          <Image
+            source={{ uri: profilePhotoUri }}
+            style={{ width: "100%", height: "100%" }}
+            resizeMode="cover"
+          />
+        ) : (
+          <Ionicons name="person" size={W * 0.10} color="rgba(15,45,92,0.25)" />
+        )}
       </View>
 
       {/* Dynamic field overlays */}
-      {overlay(passport?.passportId ?? "",          fields.passportNo,   { size: 10, maxW: 0.28 })}
-      {overlay(surname,                              fields.surname,      { size: 11, maxW: 0.40 })}
-      {overlay(givenNames || surname,               (fields as any).givenNames ?? fields.surname, { size: 11, maxW: 0.40 })}
-      {overlay(fmtDate(passport?.dateOfBirth),       fields.dateOfBirth,  { size: 10, maxW: 0.22 })}
-      {overlay(sex,                                  fields.sex,          { size: 10, maxW: 0.08 })}
-      {overlay(fmtDate(passport?.issueDate),        (fields as any).dateOfIssue ?? fields.placeOfBirth,  { size: 10, maxW: 0.22 })}
-      {overlay("INDIA",                              fields.placeOfBirth, { size: 10, maxW: 0.22 })}
-      {overlay("NEW DELHI",                          fields.placeOfIssue, { size: 10, maxW: 0.22 })}
-      {overlay(fmtDate(passport?.expiryDate),        fields.dateOfExpiry, { size: 10, maxW: 0.22 })}
+      {overlay(passport?.passportId ?? "",           fields.passportNo,                                      { size: 10, maxW: 0.28 })}
+      {(fields as any).surname  && overlay(surname,           (fields as any).surname,                       { size: 11, maxW: 0.40 })}
+      {overlay(givenNames || surname,                (fields as any).givenNames ?? (fields as any).surname,  { size: 11, maxW: 0.40 })}
+      {overlay(fmtDate(passport?.dateOfBirth),        fields.dateOfBirth,                                    { size: 10, maxW: 0.22 })}
+      {(fields as any).sex      && overlay(sex,               (fields as any).sex,                           { size: 10, maxW: 0.08 })}
+      {overlay(fmtDate(passport?.issueDate),         (fields as any).dateOfIssue ?? fields.placeOfBirth,     { size: 10, maxW: 0.22 })}
+      {resolvedNat === "IN" && overlay("INDIA",      fields.placeOfBirth,                                    { size: 10, maxW: 0.22 })}
+      {resolvedNat === "IN" && overlay("NEW DELHI",  fields.placeOfIssue,                                    { size: 10, maxW: 0.22 })}
+      {overlay(fmtDate(passport?.expiryDate),         fields.dateOfExpiry,                                   { size: 10, maxW: 0.22 })}
     </View>
   );
 }
@@ -163,5 +174,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: "rgba(15,45,92,0.12)",
+    overflow: "hidden",
   },
 });

@@ -42,7 +42,6 @@
     },
 
     "notification": {
-      "icon": "./assets/notification-icon.png",
       "color": "#1D4ED8",
       "androidMode": "default"
     },
@@ -50,6 +49,10 @@
     "plugins": [
       "expo-camera",
       "expo-secure-store",
+      [
+        "expo-image-picker",
+        { "photosPermission": "Allow Adaptive Passport to access your photos to set your passport photo." }
+      ],
       [
         "expo-local-authentication",
         { "faceIDPermission": "Allow Adaptive Passport to use Face ID." }

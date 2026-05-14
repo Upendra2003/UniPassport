@@ -9,7 +9,6 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../App";
 import { usePassportStore } from "@/stores/passportStore";
 import { RealPassportView } from "@/components/passport/RealPassportView";
-import { PassportCard } from "@/components/passport/PassportCard";
 import { CountrySelector } from "@/components/passport/CountrySelector";
 import { ComplianceCheck } from "@/components/passport/ComplianceCheck";
 import { BottomTabBar } from "@/components/ui/BottomTabBar";
@@ -17,7 +16,6 @@ import { Colors } from "@/constants/colors";
 
 type Nav = NativeStackNavigationProp<RootStackParamList, "Passport">;
 const SW = Dimensions.get("window").width;
-const REAL_PASSPORT_NATIONALITIES = new Set(["IN", "AE"]);
 
 export default function PassportScreen() {
   const navigation = useNavigation<Nav>();
@@ -32,7 +30,6 @@ export default function PassportScreen() {
     fetchGtcs();
   }, []);
 
-  const hasReal   = REAL_PASSPORT_NATIONALITIES.has(passport?.nationality ?? "");
   const destLabel = complianceRules?.label ?? destinationCountry ?? null;
 
   return (
@@ -61,13 +58,13 @@ export default function PassportScreen() {
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
 
-        {/* Passport card */}
+        {/* Passport card — template switches to destination country when selected */}
         <View style={styles.passportCard}>
-          {hasReal ? (
-            <RealPassportView passport={passport} width={SW - 32} />
-          ) : (
-            <PassportCard passport={passport} compliance={complianceRules} gtcsScore={gtcsScore} />
-          )}
+          <RealPassportView
+            passport={passport}
+            width={SW - 32}
+            nationalityOverride={destinationCountry}
+          />
         </View>
 
         {/* Passport details strip */}

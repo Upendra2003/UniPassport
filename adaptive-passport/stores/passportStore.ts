@@ -1,5 +1,8 @@
 import { create } from "zustand";
 import { passportService } from "@/services/passportService";
+import * as SecureStore from "expo-secure-store";
+
+const PHOTO_STORE_KEY = "profile_photo_uri";
 
 export interface Badge {
   id: string;
@@ -86,6 +89,9 @@ interface PassportState {
   gtcsScore: number;
   gtcsData: GtcsData | null;
   loading: boolean;
+  profilePhotoUri: string | null;
+  setProfilePhotoUri: (uri: string | null) => void;
+  loadProfilePhoto: () => Promise<void>;
   fetchPassport: () => Promise<void>;
   setDestination: (code: string | null) => void;
   fetchCompliance: (code: string) => Promise<void>;
@@ -100,6 +106,18 @@ export const usePassportStore = create<PassportState>((set, get) => ({
   gtcsScore: 82,
   gtcsData: null,
   loading: false,
+  profilePhotoUri: null,
+  setProfilePhotoUri: (uri) => {
+    set({ profilePhotoUri: uri });
+    if (uri) SecureStore.setItemAsync(PHOTO_STORE_KEY, uri).catch(() => {});
+    else     SecureStore.deleteItemAsync(PHOTO_STORE_KEY).catch(() => {});
+  },
+  loadProfilePhoto: async () => {
+    try {
+      const uri = await SecureStore.getItemAsync(PHOTO_STORE_KEY);
+      if (uri) set({ profilePhotoUri: uri });
+    } catch {}
+  },
 
   fetchPassport: async () => {
     set({ loading: true });
