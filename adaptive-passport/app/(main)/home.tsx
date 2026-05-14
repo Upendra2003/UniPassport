@@ -1,20 +1,47 @@
-import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert } from "react-native";
+import React, { useEffect } from "react";
+import {
+  View, Text, StyleSheet, TouchableOpacity, ScrollView, FlatList,
+} from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../App";
 import { useAuthStore } from "@/stores/authStore";
+import { usePassportStore } from "@/stores/passportStore";
 import { authService } from "@/services/authService";
-import { Card } from "@/components/ui/Card";
+import { PassportCard } from "@/components/passport/PassportCard";
 import { Colors } from "@/constants/colors";
 
-type Nav = NativeStackNavigationProp<RootStackParamList, "Home">;
+type Nav = NativeStackNavigationProp<RootStackParamList>;
+
+const MOCK_VISAS = [
+  { id: "1", country: "Japan", flag: "🇯🇵", daysLeft: 45, type: "Tourist" },
+  { id: "2", country: "UAE", flag: "🇦🇪", daysLeft: 22, type: "Business" },
+  { id: "3", country: "Germany", flag: "🇩🇪", daysLeft: 87, type: "Schengen" },
+];
+
+const MOCK_TRAVEL = [
+  { id: "1", type: "entry", country: "Japan", flag: "🇯🇵", date: "12 May 2026", port: "Narita Airport" },
+  { id: "2", type: "exit", country: "UAE", flag: "🇦🇪", date: "05 May 2026", port: "Dubai Intl" },
+  { id: "3", type: "entry", country: "UAE", flag: "🇦🇪", date: "01 May 2026", port: "Dubai Intl" },
+];
+
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
 
 export default function HomeScreen() {
   const navigation = useNavigation<Nav>();
   const { user, refreshToken, logout } = useAuthStore();
+  const { passport, complianceRules, gtcsScore, fetchPassport } = usePassportStore();
+
+  useEffect(() => {
+    fetchPassport();
+  }, []);
 
   async function handleLogout() {
     if (refreshToken) await authService.logout(refreshToken).catch(() => {});
@@ -22,52 +49,129 @@ export default function HomeScreen() {
     navigation.reset({ index: 0, routes: [{ name: "Register" }] });
   }
 
+  const firstName = user?.fullName?.split(" ")[0] ?? "Traveller";
+  const expiringVisa = MOCK_VISAS.find((v) => v.daysLeft < 30);
+
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
+
+      {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Welcome back,</Text>
-          <Text style={styles.name}>{user?.fullName ?? "Traveller"}</Text>
+          <Text style={styles.greeting}>{getGreeting()},</Text>
+          <Text style={styles.name}>{firstName}</Text>
         </View>
-        <TouchableOpacity onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={26} color={Colors.white} />
-        </TouchableOpacity>
+        <View style={styles.headerRight}>
+          <TouchableOpacity style={styles.iconBtn}>
+            <Ionicons name="notifications-outline" size={22} color={Colors.white} />
+            <View style={styles.notifDot} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconBtn} onPress={handleLogout}>
+            <Ionicons name="log-out-outline" size={22} color={Colors.white} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Card style={styles.passportCard}>
-          <View style={styles.passportHeader}>
-            <Ionicons name="card-outline" size={32} color={Colors.navy} />
-            <Text style={styles.passportTitle}>Digital Passport</Text>
-          </View>
-          {[
-            ["Name", user?.fullName],
-            ["Nationality", user?.nationality],
-            ["Date of Birth", user?.dateOfBirth],
-            ["Email", user?.email],
-          ].map(([label, value]) => (
-            <View key={label} style={styles.passportRow}>
-              <Text style={styles.passportLabel}>{label}</Text>
-              <Text style={styles.passportValue}>{value ?? "—"}</Text>
-            </View>
-          ))}
-        </Card>
 
-        <Card style={styles.actionsCard}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
+        {/* Passport preview card */}
+        <Text style={styles.sectionLabel}>YOUR PASSPORT</Text>
+        <TouchableOpacity onPress={() => navigation.navigate("Passport")} activeOpacity={0.88}>
+          <PassportCard
+            passport={passport}
+            compliance={complianceRules}
+            compact
+            gtcsScore={gtcsScore}
+          />
+        </TouchableOpacity>
+
+        {/* Quick actions */}
+        <View style={styles.quickActions}>
           {[
-            { icon: "camera-outline", label: "Re-enroll Face", screen: "FaceCapture" as const },
-            { icon: "finger-print", label: "Update Fingerprint", screen: "Fingerprint" as const },
-          ].map((item) => (
-            <TouchableOpacity key={item.label} style={styles.actionRow}
-              onPress={() => navigation.navigate(item.screen)}>
-              <Ionicons name={item.icon as any} size={22} color={Colors.primary} />
-              <Text style={styles.actionLabel}>{item.label}</Text>
-              <Ionicons name="chevron-forward" size={18} color={Colors.gray300} />
+            { icon: "document-text-outline", label: "Apply Visa", color: "#6366f1" },
+            { icon: "shield-outline", label: "Border Mode", color: Colors.teal },
+            { icon: "share-social-outline", label: "Share", color: Colors.primary },
+          ].map((a) => (
+            <TouchableOpacity key={a.label} style={styles.qaItem} activeOpacity={0.75}>
+              <View style={[styles.qaIcon, { backgroundColor: a.color + "25" }]}>
+                <Ionicons name={a.icon as any} size={22} color={a.color} />
+              </View>
+              <Text style={styles.qaLabel}>{a.label}</Text>
             </TouchableOpacity>
           ))}
-        </Card>
+        </View>
+
+        {/* Compliance alert */}
+        {expiringVisa && (
+          <View style={styles.alertCard}>
+            <Ionicons name="warning-outline" size={18} color="#f59e0b" />
+            <Text style={styles.alertText}>
+              {expiringVisa.country} visa expires in {expiringVisa.daysLeft} days
+            </Text>
+            <TouchableOpacity>
+              <Text style={styles.alertAction}>Renew</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Active visas */}
+        <Text style={styles.sectionLabel}>ACTIVE VISAS</Text>
+        <FlatList
+          data={MOCK_VISAS}
+          keyExtractor={(v) => v.id}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 12, paddingRight: 4 }}
+          scrollEnabled
+          renderItem={({ item }) => (
+            <View style={[styles.visaCard, item.daysLeft < 30 && styles.visaCardWarn]}>
+              <Text style={styles.visaFlag}>{item.flag}</Text>
+              <Text style={styles.visaCountry}>{item.country}</Text>
+              <Text style={styles.visaType}>{item.type}</Text>
+              <View
+                style={[
+                  styles.daysChip,
+                  { backgroundColor: item.daysLeft < 30 ? "#f59e0b22" : "#22c55e22" },
+                ]}
+              >
+                <Text style={[styles.daysText, { color: item.daysLeft < 30 ? "#f59e0b" : "#22c55e" }]}>
+                  {item.daysLeft}d left
+                </Text>
+              </View>
+            </View>
+          )}
+        />
+
+        {/* Recent travel */}
+        <Text style={styles.sectionLabel}>RECENT TRAVEL</Text>
+        <View style={styles.timelineCard}>
+          {MOCK_TRAVEL.map((t, i) => (
+            <View key={t.id} style={styles.timelineItem}>
+              <View style={styles.timelineSide}>
+                <View
+                  style={[
+                    styles.dot,
+                    { backgroundColor: t.type === "entry" ? "#22c55e" : "#ef4444" },
+                  ]}
+                />
+                {i < MOCK_TRAVEL.length - 1 && <View style={styles.bar} />}
+              </View>
+              <View style={styles.timelineBody}>
+                <View style={styles.timelineRow}>
+                  <Text style={styles.tFlag}>{t.flag}</Text>
+                  <View>
+                    <Text style={styles.tTitle}>
+                      {t.type === "entry" ? "Arrived" : "Departed"} · {t.country}
+                    </Text>
+                    <Text style={styles.tSub}>{t.date} · {t.port}</Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          ))}
+        </View>
+
       </ScrollView>
     </View>
   );
@@ -76,26 +180,78 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.navy },
   header: {
-    flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    paddingTop: 60, paddingBottom: 24, paddingHorizontal: 24,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingTop: 60,
+    paddingBottom: 20,
+    paddingHorizontal: 24,
   },
   greeting: { color: Colors.gray300, fontSize: 14 },
-  name: { color: Colors.white, fontSize: 24, fontWeight: "800" },
-  scroll: { paddingHorizontal: 16, paddingBottom: 40 },
-  passportCard: { marginBottom: 20 },
-  passportHeader: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 20 },
-  passportTitle: { fontSize: 20, fontWeight: "800", color: Colors.navy },
-  passportRow: {
-    flexDirection: "row", justifyContent: "space-between", paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.gray100,
+  name: { color: Colors.white, fontSize: 26, fontWeight: "800" },
+  headerRight: { flexDirection: "row", gap: 4 },
+  iconBtn: { padding: 8, position: "relative" },
+  notifDot: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#f59e0b",
   },
-  passportLabel: { color: Colors.gray500, fontSize: 13 },
-  passportValue: { color: Colors.black, fontSize: 14, fontWeight: "600" },
-  actionsCard: {},
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: Colors.navy, marginBottom: 12 },
-  actionRow: {
-    flexDirection: "row", alignItems: "center", paddingVertical: 14, gap: 14,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.gray100,
+  scroll: { paddingHorizontal: 16, paddingBottom: 48 },
+  sectionLabel: {
+    color: Colors.gray500,
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1,
+    marginBottom: 10,
+    marginTop: 22,
   },
-  actionLabel: { flex: 1, fontSize: 15, color: Colors.black },
+  quickActions: { flexDirection: "row", justifyContent: "space-between", marginTop: 18 },
+  qaItem: { flex: 1, alignItems: "center", gap: 8 },
+  qaIcon: { width: 54, height: 54, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  qaLabel: { color: Colors.white, fontSize: 12, fontWeight: "600" },
+  alertCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "#f59e0b18",
+    borderRadius: 12,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: "#f59e0b44",
+    marginTop: 18,
+  },
+  alertText: { color: "#f59e0b", fontSize: 13, fontWeight: "600", flex: 1 },
+  alertAction: { color: Colors.primary, fontSize: 13, fontWeight: "700" },
+  visaCard: {
+    backgroundColor: "rgba(255,255,255,0.07)",
+    borderRadius: 16,
+    padding: 16,
+    width: 130,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+  },
+  visaCardWarn: { borderColor: "#f59e0b44" },
+  visaFlag: { fontSize: 28, marginBottom: 8 },
+  visaCountry: { color: Colors.white, fontSize: 14, fontWeight: "700" },
+  visaType: { color: Colors.gray300, fontSize: 12, marginTop: 2 },
+  daysChip: { marginTop: 10, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, alignSelf: "flex-start" },
+  daysText: { fontSize: 11, fontWeight: "700" },
+  timelineCard: {
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: 16,
+    padding: 16,
+  },
+  timelineItem: { flexDirection: "row", gap: 12 },
+  timelineSide: { alignItems: "center", width: 16 },
+  dot: { width: 12, height: 12, borderRadius: 6, marginTop: 3 },
+  bar: { width: 2, flex: 1, backgroundColor: "rgba(255,255,255,0.1)", marginVertical: 4, minHeight: 20 },
+  timelineBody: { flex: 1, paddingBottom: 20 },
+  timelineRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  tFlag: { fontSize: 20 },
+  tTitle: { color: Colors.white, fontSize: 13, fontWeight: "600" },
+  tSub: { color: Colors.gray500, fontSize: 11, marginTop: 2 },
 });

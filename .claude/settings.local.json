@@ -24,7 +24,9 @@
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('version:', d.get\\('version','?'\\)\\)\")",
       "Bash(npm uninstall *)",
       "Bash(python3 -c \"import sys,json; v=json.load\\(sys.stdin\\); print\\('latest worklets versions:', v[-5:]\\)\")",
-      "PowerShell(Get-ChildItem \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\adaptive-passport\" -Name -File | Where-Object { $_ -match \"metro|tsconfig|babel\" })"
+      "PowerShell(Get-ChildItem \"C:\\\\Upendra\\\\IITT\\\\ise hackathon\\\\adaptive-passport\" -Name -File | Where-Object { $_ -match \"metro|tsconfig|babel\" })",
+      "Bash(python -c ' *)",
+      "Bash(venv/Scripts/python -c ' *)"
     ]
   }
 }

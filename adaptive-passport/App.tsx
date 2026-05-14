@@ -13,6 +13,7 @@ import LoginScreen from "./app/(auth)/login";
 import FaceCaptureScreen from "./app/(auth)/face-capture";
 import FingerprintScreen from "./app/(auth)/fingerprint";
 import HomeScreen from "./app/(main)/home";
+import PassportScreen from "./app/(main)/passport";
 
 export type RootStackParamList = {
   Register: undefined;
@@ -20,6 +21,7 @@ export type RootStackParamList = {
   FaceCapture: undefined;
   Fingerprint: undefined;
   Home: undefined;
+  Passport: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -38,6 +40,7 @@ function RootNavigator() {
       <Stack.Screen name="FaceCapture" component={FaceCaptureScreen} />
       <Stack.Screen name="Fingerprint" component={FingerprintScreen} />
       <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Passport" component={PassportScreen} />
     </Stack.Navigator>
   );
 }

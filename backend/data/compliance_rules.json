@@ -1,0 +1,148 @@
+{
+  "JP": {
+    "country": "JP",
+    "label": "Japan",
+    "flag": "🇯🇵",
+    "theme": { "primary": "#BC002D", "bg": "#FFFFFF", "text": "#1A1A1A", "accent": "#BC002D" },
+    "language": "ja",
+    "verification_mode": "strict",
+    "stay_duration": 90,
+    "required_checks": ["face_verified", "accommodation", "return_ticket", "no_criminal_record"],
+    "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth", "photoHash"],
+    "hidden_fields": ["phone"],
+    "badges": [
+      { "id": "entry_ready", "label": "✓ Japan Entry Ready", "color": "#BC002D" },
+      { "id": "face_verified", "label": "✓ Face Verified", "color": "#BC002D" },
+      { "id": "accommodation", "label": "✓ Accommodation Verified", "color": "#BC002D" },
+      { "id": "return_ticket", "label": "✓ Return Ticket", "color": "#BC002D" }
+    ],
+    "translations": {
+      "name": "氏名",
+      "passport_id": "旅券番号",
+      "nationality": "国籍",
+      "date_of_birth": "生年月日",
+      "digital_passport": "デジタルパスポート"
+    }
+  },
+  "DE": {
+    "country": "DE",
+    "label": "Germany",
+    "flag": "🇩🇪",
+    "theme": { "primary": "#DD0000", "bg": "#1A1A1A", "text": "#FFFFFF", "accent": "#FFCE00" },
+    "language": "de",
+    "verification_mode": "gdpr",
+    "stay_duration": 90,
+    "required_checks": ["face_verified", "insurance", "schengen_eligibility", "gdpr_consent"],
+    "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth"],
+    "hidden_fields": ["phone", "photoHash"],
+    "badges": [
+      { "id": "schengen", "label": "✓ EU/Schengen Compliant", "color": "#DD0000" },
+      { "id": "gdpr", "label": "✓ GDPR Mode", "color": "#FFCE00" },
+      { "id": "insurance", "label": "✓ Insurance Verified", "color": "#DD0000" },
+      { "id": "days", "label": "✓ Schengen Days Left: 87", "color": "#DD0000" }
+    ],
+    "translations": {
+      "name": "Name",
+      "passport_id": "Reisepassnummer",
+      "nationality": "Staatsangehörigkeit",
+      "date_of_birth": "Geburtsdatum",
+      "digital_passport": "Digitaler Reisepass"
+    }
+  },
+  "AE": {
+    "country": "AE",
+    "label": "UAE",
+    "flag": "🇦🇪",
+    "theme": { "primary": "#00732F", "bg": "#FFFFFF", "text": "#1A1A1A", "accent": "#00732F" },
+    "language": "ar",
+    "verification_mode": "biometric_plus",
+    "stay_duration": 90,
+    "required_checks": ["face_verified", "iris_verified", "sponsor", "no_criminal_record"],
+    "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth", "photoHash"],
+    "hidden_fields": [],
+    "badges": [
+      { "id": "entry", "label": "✓ UAE Entry Approved", "color": "#00732F" },
+      { "id": "sponsor", "label": "✓ Sponsor Verified", "color": "#00732F" },
+      { "id": "biometric", "label": "✓ Face + Iris Verified", "color": "#00732F" },
+      { "id": "stay", "label": "✓ Stay: 90 days", "color": "#00732F" }
+    ],
+    "translations": {
+      "name": "الاسم",
+      "passport_id": "رقم الجواز",
+      "nationality": "الجنسية",
+      "date_of_birth": "تاريخ الميلاد",
+      "digital_passport": "جواز السفر الرقمي"
+    }
+  },
+  "US": {
+    "country": "US",
+    "label": "United States",
+    "flag": "🇺🇸",
+    "theme": { "primary": "#B22234", "bg": "#FFFFFF", "text": "#1A1A1A", "accent": "#3C3B6E" },
+    "language": "en",
+    "verification_mode": "standard",
+    "stay_duration": 90,
+    "required_checks": ["face_verified", "esta_approved", "no_criminal_record"],
+    "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth"],
+    "hidden_fields": ["phone"],
+    "badges": [
+      { "id": "esta", "label": "✓ ESTA Approved", "color": "#B22234" },
+      { "id": "face", "label": "✓ Face Verified", "color": "#3C3B6E" },
+      { "id": "entry", "label": "✓ US Entry Ready", "color": "#B22234" }
+    ],
+    "translations": {
+      "name": "Full Name",
+      "passport_id": "Passport No.",
+      "nationality": "Nationality",
+      "date_of_birth": "Date of Birth",
+      "digital_passport": "DIGITAL PASSPORT"
+    }
+  },
+  "GB": {
+    "country": "GB",
+    "label": "United Kingdom",
+    "flag": "🇬🇧",
+    "theme": { "primary": "#012169", "bg": "#FFFFFF", "text": "#1A1A1A", "accent": "#C8102E" },
+    "language": "en",
+    "verification_mode": "standard",
+    "stay_duration": 180,
+    "required_checks": ["face_verified", "eta_approved"],
+    "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth"],
+    "hidden_fields": ["phone"],
+    "badges": [
+      { "id": "eta", "label": "✓ ETA Approved", "color": "#012169" },
+      { "id": "face", "label": "✓ Face Verified", "color": "#C8102E" },
+      { "id": "entry", "label": "✓ UK Entry Ready", "color": "#012169" }
+    ],
+    "translations": {
+      "name": "Full Name",
+      "passport_id": "Passport No.",
+      "nationality": "Nationality",
+      "date_of_birth": "Date of Birth",
+      "digital_passport": "DIGITAL PASSPORT"
+    }
+  },
+  "IN": {
+    "country": "IN",
+    "label": "India",
+    "flag": "🇮🇳",
+    "theme": { "primary": "#FF9933", "bg": "#FFFFFF", "text": "#1A1A1A", "accent": "#138808" },
+    "language": "en",
+    "verification_mode": "standard",
+    "stay_duration": 180,
+    "required_checks": ["face_verified"],
+    "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth", "phone"],
+    "hidden_fields": [],
+    "badges": [
+      { "id": "home", "label": "✓ Home Country", "color": "#FF9933" },
+      { "id": "face", "label": "✓ Face Verified", "color": "#138808" }
+    ],
+    "translations": {
+      "name": "Full Name",
+      "passport_id": "Passport No.",
+      "nationality": "Nationality",
+      "date_of_birth": "Date of Birth",
+      "digital_passport": "DIGITAL PASSPORT"
+    }
+  }
+}
