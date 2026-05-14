@@ -79,12 +79,12 @@ export default function VisaDetailScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={Colors.white} />
+          <Ionicons name="arrow-back" size={24} color={Colors.navy} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={styles.flagText}>{visa.flag}</Text>
@@ -209,20 +209,23 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.navy },
+  root: { flex: 1, backgroundColor: Colors.bg },
   header: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    paddingTop: 60, paddingBottom: 16, paddingHorizontal: 24,
+    paddingTop: 56, paddingBottom: 16, paddingHorizontal: 20,
+    backgroundColor: Colors.white, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
   headerCenter: { flexDirection: "row", alignItems: "center", gap: 8 },
   flagText: { fontSize: 28 },
-  headerTitle: { color: Colors.white, fontSize: 18, fontWeight: "800" },
+  headerTitle: { color: Colors.navy, fontSize: 18, fontWeight: "800" },
   statusBadge: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 4 },
   statusText: { fontSize: 12, fontWeight: "700" },
-  scroll: { paddingHorizontal: 16, paddingBottom: 48 },
+  scroll: { paddingHorizontal: 16, paddingBottom: 48, paddingTop: 16 },
   card: {
-    backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 16, padding: 16,
-    marginBottom: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)",
+    backgroundColor: Colors.white, borderRadius: 16, padding: 16,
+    marginBottom: 12, borderWidth: 1, borderColor: Colors.border,
+    shadowColor: Colors.navy, shadowOpacity: 0.06, shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 }, elevation: 2,
   },
   sectionTitle: { color: Colors.gray500, fontSize: 11, fontWeight: "700", letterSpacing: 1, marginBottom: 16 },
   timelineItem: { flexDirection: "row", gap: 12, minHeight: 56 },
@@ -234,17 +237,17 @@ const styles = StyleSheet.create({
   activePulse: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.primary },
   timelineBar: { width: 2, flex: 1, minHeight: 16, marginVertical: 4 },
   timelineContent: { flex: 1, paddingBottom: 12 },
-  timelineLabel: { fontSize: 14, fontWeight: "700" },
+  timelineLabel: { fontSize: 14, fontWeight: "700", color: Colors.navy },
   timelineSub: { color: Colors.gray500, fontSize: 11, marginTop: 3 },
   detailRow: {
     flexDirection: "row", justifyContent: "space-between",
     paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.08)",
+    borderBottomColor: Colors.border,
   },
-  detailLabel: { color: Colors.gray300, fontSize: 13 },
-  detailValue: { color: Colors.white, fontSize: 13, fontWeight: "600" },
+  detailLabel: { color: Colors.gray500, fontSize: 13 },
+  detailValue: { color: Colors.navy, fontSize: 13, fontWeight: "600" },
   docRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10 },
-  docName: { color: Colors.white, fontSize: 13, fontWeight: "600" },
+  docName: { color: Colors.navy, fontSize: 13, fontWeight: "600" },
   docStatus: { fontSize: 11, marginTop: 2, fontWeight: "500" },
   actions: { gap: 10, marginTop: 4 },
   primaryBtn: {

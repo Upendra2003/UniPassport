@@ -45,7 +45,7 @@ function EmptyState() {
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIconWrap}>
-        <Ionicons name="notifications-off-outline" size={52} color="rgba(255,255,255,0.2)" />
+        <Ionicons name="notifications-off-outline" size={52} color={Colors.gray300} />
       </View>
       <Text style={styles.emptyTitle}>All caught up!</Text>
       <Text style={styles.emptySub}>No notifications yet. We'll alert you about passport expiry, visa status, and GTCS changes.</Text>
@@ -113,11 +113,11 @@ export default function NotificationsScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-          <Ionicons name="arrow-back" size={24} color={Colors.white} />
+          <Ionicons name="arrow-back" size={24} color={Colors.navy} />
         </TouchableOpacity>
         <Text style={styles.title}>Notifications</Text>
         {unread > 0 ? (
@@ -155,28 +155,32 @@ export default function NotificationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  root:   { flex: 1, backgroundColor: Colors.navy },
+  root:   { flex: 1, backgroundColor: Colors.bg },
   header: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    paddingTop: 60, paddingBottom: 16, paddingHorizontal: 24,
+    paddingTop: 56, paddingBottom: 16, paddingHorizontal: 20,
+    backgroundColor: Colors.white,
+    borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  title:       { color: Colors.white, fontSize: 18, fontWeight: "800" },
+  title:       { color: Colors.navy, fontSize: 18, fontWeight: "800" },
   markAllText: { color: Colors.primary, fontSize: 13, fontWeight: "700" },
 
   skeletons: { padding: 16, gap: 12 },
   skelItem:  { flexDirection: "row", gap: 12, alignItems: "center" },
 
-  list:      { paddingHorizontal: 16, paddingBottom: 32, gap: 8 },
+  list:      { padding: 16, gap: 8 },
   listEmpty: { flexGrow: 1 },
 
   item: {
     flexDirection: "row", alignItems: "flex-start", gap: 12,
-    backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 14,
-    padding: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.08)",
+    backgroundColor: Colors.white, borderRadius: 14,
+    padding: 14, borderWidth: 1, borderColor: Colors.border,
+    shadowColor: Colors.navy, shadowOpacity: 0.05, shadowRadius: 6,
+    shadowOffset: { width: 0, height: 1 }, elevation: 1,
   },
   itemUnread: {
-    backgroundColor: "rgba(29,78,216,0.12)",
-    borderColor: "rgba(29,78,216,0.25)",
+    backgroundColor: Colors.primary + "08",
+    borderColor: Colors.primary + "30",
   },
   iconWrap: {
     width: 44, height: 44, borderRadius: 22,
@@ -184,17 +188,17 @@ const styles = StyleSheet.create({
   },
   textBlock: { flex: 1 },
   titleRow:  { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 },
-  itemTitle: { color: Colors.white, fontSize: 14, fontWeight: "700", flex: 1 },
+  itemTitle: { color: Colors.navy, fontSize: 14, fontWeight: "700", flex: 1 },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.primary },
-  itemBody:  { color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 18 },
-  itemTime:  { color: "rgba(255,255,255,0.35)", fontSize: 11, marginTop: 6, fontWeight: "600" },
+  itemBody:  { color: Colors.gray500, fontSize: 13, lineHeight: 18 },
+  itemTime:  { color: Colors.gray300, fontSize: 11, marginTop: 6, fontWeight: "600" },
 
   empty: { flex: 1, alignItems: "center", justifyContent: "center", padding: 40 },
   emptyIconWrap: {
     width: 96, height: 96, borderRadius: 48,
-    backgroundColor: "rgba(255,255,255,0.06)", alignItems: "center", justifyContent: "center",
+    backgroundColor: Colors.gray100, alignItems: "center", justifyContent: "center",
     marginBottom: 20,
   },
-  emptyTitle: { color: Colors.white, fontSize: 20, fontWeight: "800", textAlign: "center" },
-  emptySub:   { color: "rgba(255,255,255,0.5)", fontSize: 14, textAlign: "center", marginTop: 10, lineHeight: 22 },
+  emptyTitle: { color: Colors.navy, fontSize: 20, fontWeight: "800", textAlign: "center" },
+  emptySub:   { color: Colors.gray500, fontSize: 14, textAlign: "center", marginTop: 10, lineHeight: 22 },
 });

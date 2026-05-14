@@ -105,7 +105,7 @@ export default function App() {
     }
   }, [isAuthenticated]);
 
-  if (!isHydrated) return <View style={{ flex: 1, backgroundColor: "#0F2D5C" }} />;
+  if (!isHydrated) return <View style={{ flex: 1, backgroundColor: "#F5F7FA" }} />;
 
   return (
     <ErrorBoundary>

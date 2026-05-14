@@ -144,7 +144,7 @@ export default function BorderModeScreen() {
   const secs    = sessionSecs % 60;
   const timeStr = `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 
-  const flag        = countryCode ? (FLAG_MAP[countryCode] ?? "🌍") : "🌍";
+  const flag        = countryCode ? (FLAG_MAP[countryCode] ?? null) : null;
   const destination = countryLabel ?? (countryCode ? countryCode : "Universal");
   const passStatus  = passport?.status ?? "active";
 
@@ -159,7 +159,10 @@ export default function BorderModeScreen() {
           <Text style={styles.modeLabelText}>BORDER VERIFICATION MODE</Text>
         </View>
         <View style={styles.destRow}>
-          <Text style={styles.destFlag}>{flag}</Text>
+          {flag
+            ? <Text style={styles.destFlag}>{flag}</Text>
+            : <Ionicons name="globe-outline" size={28} color={Colors.white} />
+          }
           <View>
             <Text style={styles.destText}>Scanning for: {destination} Immigration</Text>
             <Text style={[styles.sessionText, { color: sessionSecs < 60 ? "#ef4444" : "#22c55e" }]}>

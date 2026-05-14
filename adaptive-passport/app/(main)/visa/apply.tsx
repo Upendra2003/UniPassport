@@ -34,10 +34,10 @@ const PROCESSING_DAYS: Record<string, number> = { JP: 7, DE: 10, AE: 3, US: 14, 
 const FLAGS: Record<string, string> = { JP: "🇯🇵", DE: "🇩🇪", AE: "🇦🇪", US: "🇺🇸", GB: "🇬🇧", IN: "🇮🇳" };
 const COUNTRY_LABELS: Record<string, string> = { JP: "Japan", DE: "Germany", AE: "UAE", US: "United States", GB: "United Kingdom", IN: "India" };
 const VISA_TYPES = [
-  { type: "Tourism", icon: "✈️", desc: "30–90 days", color: "#6366f1" },
-  { type: "Business", icon: "💼", desc: "15–60 days", color: "#0ea5e9" },
-  { type: "Education", icon: "🎓", desc: "Course duration", color: "#22c55e" },
-  { type: "Medical", icon: "🏥", desc: "Treatment duration", color: "#f59e0b" },
+  { type: "Tourism",   iconName: "airplane-outline",  desc: "30–90 days",        color: "#6366f1" },
+  { type: "Business",  iconName: "briefcase-outline",  desc: "15–60 days",        color: "#0ea5e9" },
+  { type: "Education", iconName: "school-outline",     desc: "Course duration",   color: "#22c55e" },
+  { type: "Medical",   iconName: "medkit-outline",     desc: "Treatment duration", color: "#f59e0b" },
 ];
 
 // ── Confetti ──────────────────────────────────────────────────────────────────
@@ -242,7 +242,7 @@ export default function ApplyVisaScreen() {
               onPress={() => setVisaType(t.type)}
             >
               <View style={[styles.typeIcon, { backgroundColor: t.color + "25" }]}>
-                <Text style={{ fontSize: 28 }}>{t.icon}</Text>
+                <Ionicons name={t.iconName as any} size={28} color={t.color} />
               </View>
               <Text style={styles.typeName}>{t.type}</Text>
               <Text style={styles.typeDesc}>{t.desc}</Text>
@@ -417,12 +417,12 @@ export default function ApplyVisaScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={Colors.white} />
+          <Ionicons name="arrow-back" size={24} color={Colors.navy} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Apply for Visa</Text>
         <Text style={styles.stepIndicator}>{Math.min(step, 4)}/4</Text>
@@ -480,48 +480,53 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.navy },
+  root: { flex: 1, backgroundColor: Colors.bg },
   header: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    paddingTop: 60, paddingBottom: 12, paddingHorizontal: 24,
+    paddingTop: 56, paddingBottom: 12, paddingHorizontal: 20,
+    backgroundColor: Colors.white, borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { color: Colors.white, fontSize: 18, fontWeight: "800" },
-  stepIndicator: { color: Colors.gray300, fontSize: 13, fontWeight: "600" },
-  progressTrack: { height: 3, backgroundColor: "rgba(255,255,255,0.1)", marginHorizontal: 24, borderRadius: 2 },
+  headerTitle: { color: Colors.navy, fontSize: 18, fontWeight: "800" },
+  stepIndicator: { color: Colors.gray500, fontSize: 13, fontWeight: "600" },
+  progressTrack: { height: 3, backgroundColor: Colors.border, marginHorizontal: 20, borderRadius: 2 },
   progressFill: { height: 3, backgroundColor: Colors.primary, borderRadius: 2 },
-  stepBody: { padding: 24 },
-  stepTitle: { color: Colors.white, fontSize: 22, fontWeight: "800", marginBottom: 6 },
-  stepSub: { color: Colors.gray300, fontSize: 14, marginBottom: 24 },
+  stepBody: { padding: 20 },
+  stepTitle: { color: Colors.navy, fontSize: 22, fontWeight: "800", marginBottom: 6 },
+  stepSub: { color: Colors.gray500, fontSize: 14, marginBottom: 24 },
   countryBtn: {
     flexDirection: "row", alignItems: "center", gap: 12,
-    backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 14, padding: 16,
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
+    backgroundColor: Colors.white, borderRadius: 14, padding: 16,
+    borderWidth: 1, borderColor: Colors.border,
   },
-  countryBtnText: { flex: 1, color: Colors.white, fontSize: 16, fontWeight: "700" },
+  countryBtnText: { flex: 1, color: Colors.navy, fontSize: 16, fontWeight: "700" },
   infoBox: {
-    backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 12, padding: 16, marginTop: 16,
+    backgroundColor: Colors.bg, borderRadius: 12, padding: 16, marginTop: 16,
+    borderWidth: 1, borderColor: Colors.border,
   },
   infoRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
-  infoLabel: { flex: 1, color: Colors.gray300, fontSize: 13 },
-  infoValue: { color: Colors.white, fontSize: 13, fontWeight: "700" },
+  infoLabel: { flex: 1, color: Colors.gray500, fontSize: 13 },
+  infoValue: { color: Colors.navy, fontSize: 13, fontWeight: "700" },
   typeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginBottom: 24 },
   typeCard: {
-    width: (SW - 64) / 2, backgroundColor: "rgba(255,255,255,0.07)",
-    borderRadius: 16, padding: 16, borderWidth: 1.5, borderColor: "rgba(255,255,255,0.1)",
+    width: (SW - 56) / 2, backgroundColor: Colors.white,
+    borderRadius: 16, padding: 16, borderWidth: 1.5, borderColor: Colors.border,
     position: "relative",
+    shadowColor: Colors.navy, shadowOpacity: 0.05, shadowRadius: 6,
+    shadowOffset: { width: 0, height: 1 }, elevation: 1,
   },
   typeIcon: { width: 52, height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", marginBottom: 10 },
-  typeName: { color: Colors.white, fontSize: 15, fontWeight: "700" },
-  typeDesc: { color: Colors.gray300, fontSize: 12, marginTop: 3 },
+  typeName: { color: Colors.navy, fontSize: 15, fontWeight: "700" },
+  typeDesc: { color: Colors.gray500, fontSize: 12, marginTop: 3 },
   typeCheck: { position: "absolute", top: 10, right: 10, width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   docRow: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 12, padding: 14, marginBottom: 10,
+    backgroundColor: Colors.white, borderRadius: 12, padding: 14, marginBottom: 10,
+    borderWidth: 1, borderColor: Colors.border,
   },
   docLeft: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   docStatusDot: { width: 10, height: 10, borderRadius: 5 },
-  docName: { color: Colors.white, fontSize: 14, fontWeight: "600" },
-  uploadTrack: { height: 3, backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 2, width: 100, marginTop: 4 },
+  docName: { color: Colors.navy, fontSize: 14, fontWeight: "600" },
+  uploadTrack: { height: 3, backgroundColor: Colors.border, borderRadius: 2, width: 100, marginTop: 4 },
   uploadFill: { height: 3, backgroundColor: Colors.primary, borderRadius: 2 },
   docDone: { color: "#22c55e", fontSize: 11, fontWeight: "600", marginTop: 3 },
   docBtns: { flexDirection: "row", gap: 8 },
@@ -533,23 +538,24 @@ const styles = StyleSheet.create({
     width: 40, height: 40, borderRadius: 8, backgroundColor: "#22c55e18",
     alignItems: "center", justifyContent: "center",
   },
-  docNote: { color: Colors.gray300, fontSize: 12, textAlign: "center", marginVertical: 16 },
+  docNote: { color: Colors.gray500, fontSize: 12, textAlign: "center", marginVertical: 16 },
   reviewCard: {
-    backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 14, padding: 16, marginBottom: 12,
+    backgroundColor: Colors.white, borderRadius: 14, padding: 16, marginBottom: 12,
+    borderWidth: 1, borderColor: Colors.border,
   },
-  reviewSectionTitle: { color: Colors.gray300, fontSize: 11, fontWeight: "700", letterSpacing: 1, marginBottom: 12 },
-  reviewRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(255,255,255,0.08)" },
-  reviewLabel: { color: Colors.gray300, fontSize: 13 },
-  reviewValue: { color: Colors.white, fontSize: 13, fontWeight: "600" },
+  reviewSectionTitle: { color: Colors.gray500, fontSize: 11, fontWeight: "700", letterSpacing: 1, marginBottom: 12 },
+  reviewRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border },
+  reviewLabel: { color: Colors.gray500, fontSize: 13 },
+  reviewValue: { color: Colors.navy, fontSize: 13, fontWeight: "600" },
   reviewDocRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
-  reviewDocLabel: { color: Colors.white, fontSize: 13 },
+  reviewDocLabel: { color: Colors.navy, fontSize: 13 },
   gtcsCard: {
     flexDirection: "row", alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.06)", borderRadius: 14, padding: 16, marginBottom: 20,
-    borderWidth: 1,
+    backgroundColor: Colors.white, borderRadius: 14, padding: 16, marginBottom: 20,
+    borderWidth: 1, borderColor: Colors.border,
   },
-  gtcsTitle: { fontSize: 15, fontWeight: "800" },
-  gtcsSub: { color: Colors.gray300, fontSize: 12, marginTop: 3 },
+  gtcsTitle: { fontSize: 15, fontWeight: "800", color: Colors.navy },
+  gtcsSub: { color: Colors.gray500, fontSize: 12, marginTop: 3 },
   navRow: { flexDirection: "row", gap: 12, marginTop: 8 },
   nextBtn: {
     backgroundColor: Colors.primary, borderRadius: 14, height: 52,
@@ -558,11 +564,11 @@ const styles = StyleSheet.create({
   nextBtnDisabled: { opacity: 0.4 },
   nextBtnText: { color: Colors.white, fontSize: 15, fontWeight: "700" },
   backBtn: {
-    backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 14, height: 52,
+    backgroundColor: Colors.bg, borderRadius: 14, height: 52,
     paddingHorizontal: 20, alignItems: "center", justifyContent: "center",
-    borderWidth: 1, borderColor: "rgba(255,255,255,0.15)",
+    borderWidth: 1, borderColor: Colors.border,
   },
-  backBtnText: { color: Colors.white, fontSize: 14, fontWeight: "600" },
+  backBtnText: { color: Colors.navy, fontSize: 14, fontWeight: "600" },
   checkBtn: {
     flexDirection: "row", alignItems: "center", gap: 8,
     backgroundColor: "#14B8A615", borderRadius: 12, padding: 12, marginTop: 12,
@@ -573,12 +579,12 @@ const styles = StyleSheet.create({
     width: 100, height: 100, borderRadius: 50, backgroundColor: "#22c55e",
     alignItems: "center", justifyContent: "center", marginBottom: 24,
   },
-  successTitle: { color: Colors.white, fontSize: 24, fontWeight: "800", marginBottom: 8 },
-  successSub: { color: Colors.gray300, fontSize: 15, textAlign: "center", marginBottom: 24 },
+  successTitle: { color: Colors.navy, fontSize: 24, fontWeight: "800", marginBottom: 8 },
+  successSub: { color: Colors.gray500, fontSize: 15, textAlign: "center", marginBottom: 24 },
   idBox: {
-    backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 12, padding: 16,
-    alignItems: "center", width: "100%",
+    backgroundColor: Colors.bg, borderRadius: 12, padding: 16,
+    alignItems: "center", width: "100%", borderWidth: 1, borderColor: Colors.border,
   },
-  idLabel: { color: Colors.gray300, fontSize: 11, fontWeight: "700", letterSpacing: 1 },
-  idValue: { color: Colors.white, fontSize: 20, fontWeight: "800", marginTop: 4, letterSpacing: 2 },
+  idLabel: { color: Colors.gray500, fontSize: 11, fontWeight: "700", letterSpacing: 1 },
+  idValue: { color: Colors.navy, fontSize: 20, fontWeight: "800", marginTop: 4, letterSpacing: 2 },
 });

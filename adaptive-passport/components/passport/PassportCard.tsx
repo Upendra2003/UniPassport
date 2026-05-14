@@ -36,8 +36,8 @@ const NATIONALITY_THEMES: Record<string, { flag: string; primary: string; bg: st
 function getNationalityTheme(nationality: string | undefined) {
   const n = (nationality ?? "").toUpperCase();
   const t = NATIONALITY_THEMES[n];
-  if (!t) return { flag: "🌍", theme: { primary: "#1D4ED8", bg: "#0F2D5C", text: "#FFFFFF", accent: "#14B8A6" } };
-  return { flag: t.flag, theme: { primary: t.primary, bg: t.bg, text: "#FFFFFF", accent: t.accent } };
+  if (!t) return { flag: null as string | null, theme: { primary: "#1D4ED8", bg: "#0F2D5C", text: "#FFFFFF", accent: "#14B8A6" } };
+  return { flag: t.flag as string | null, theme: { primary: t.primary, bg: t.bg, text: "#FFFFFF", accent: t.accent } };
 }
 
 // ── GTCS Ring ─────────────────────────────────────────────────────────────────
@@ -135,14 +135,14 @@ export function PassportCard({ passport, compliance, compact = false, gtcsScore 
   const [theme,  setTheme]  = useState(compliance?.theme ?? natDefault.theme);
   const [trans,  setTrans]  = useState(compliance?.translations ?? DEFAULT_TRANS);
   const [badges, setBadges] = useState<Badge[]>(compliance?.badges ?? DEFAULT_BADGES);
-  const [flag,   setFlag]   = useState(compliance?.flag ?? natDefault.flag);
+  const [flag,   setFlag]   = useState<string | null>(compliance?.flag ?? natDefault.flag);
 
   useEffect(() => {
     const natDef    = getNationalityTheme(passport?.nationality);
     const newTheme  = compliance?.theme ?? natDef.theme;
     const newTrans  = compliance?.translations ?? DEFAULT_TRANS;
     const newBadges = compliance?.badges ?? DEFAULT_BADGES;
-    const newFlag   = compliance?.flag ?? natDef.flag;
+    const newFlag: string | null = compliance?.flag ?? natDef.flag;
 
     if (isFirstRender.current) {
       isFirstRender.current = false;
@@ -187,7 +187,10 @@ export function PassportCard({ passport, compliance, compact = false, gtcsScore 
 
       {/* Top strip: flag + label + GTCS ring */}
       <View style={[styles.topStrip, { borderBottomColor: theme.primary + "33" }]}>
-        <Text style={styles.flagEmoji}>{flag}</Text>
+        {flag
+          ? <Text style={styles.flagEmoji}>{flag}</Text>
+          : <Ionicons name="globe-outline" size={30} color={theme.text} />
+        }
         <View style={{ flex: 1, marginLeft: 10 }}>
           <Text style={[styles.passportTypeLabel, { color: theme.text }]}>
             {trans.digital_passport ?? "DIGITAL PASSPORT"}

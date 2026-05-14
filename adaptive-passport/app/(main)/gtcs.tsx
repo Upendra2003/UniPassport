@@ -57,7 +57,7 @@ function GTCSRingLarge({ score }: { score: number }) {
         style={{
           position: "absolute", width: RING_SIZE, height: RING_SIZE,
           borderRadius: R, borderWidth: RING_STROKE,
-          borderColor: "rgba(255,255,255,0.08)",
+          borderColor: Colors.gray100,
         }}
       />
       {/* Fill */}
@@ -81,8 +81,8 @@ function GTCSRingLarge({ score }: { score: number }) {
           backgroundColor: color + "12",
         }}
       />
-      <Text style={{ color: "#fff", fontSize: 46, fontWeight: "900", lineHeight: 52 }}>{disp}</Text>
-      <Text style={{ color: "rgba(255,255,255,0.5)", fontSize: 13, fontWeight: "700", letterSpacing: 1 }}>
+      <Text style={{ color: Colors.navy, fontSize: 46, fontWeight: "900", lineHeight: 52 }}>{disp}</Text>
+      <Text style={{ color: Colors.gray500, fontSize: 13, fontWeight: "700", letterSpacing: 1 }}>
         / 100
       </Text>
     </View>
@@ -168,12 +168,12 @@ export default function GTCSScreen() {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color={Colors.white} />
+          <Ionicons name="arrow-back" size={24} color={Colors.navy} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>GTCS Score</Text>
         <View style={{ width: 24 }} />
@@ -260,55 +260,60 @@ export default function GTCSScreen() {
 const chart = StyleSheet.create({
   row:      { flexDirection: "row", gap: 8, alignItems: "flex-end", height: 90 },
   col:      { flex: 1, alignItems: "center", gap: 4 },
-  barTrack: { width: "100%", height: 64, backgroundColor: "rgba(255,255,255,0.08)", borderRadius: 4, justifyContent: "flex-end", overflow: "hidden" },
+  barTrack: { width: "100%", height: 64, backgroundColor: Colors.gray100, borderRadius: 4, justifyContent: "flex-end", overflow: "hidden" },
   barFill:  { width: "100%", borderRadius: 4 },
-  barScore: { fontSize: 9, fontWeight: "700" },
-  barLabel: { color: "rgba(255,255,255,0.4)", fontSize: 9, fontWeight: "600" },
+  barScore: { fontSize: 9, fontWeight: "700", color: Colors.gray700 },
+  barLabel: { color: Colors.gray500, fontSize: 9, fontWeight: "600" },
 });
 
 const styles = StyleSheet.create({
-  root:      { flex: 1, backgroundColor: Colors.navy },
+  root:      { flex: 1, backgroundColor: Colors.bg },
   header: {
     flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-    paddingTop: 60, paddingBottom: 16, paddingHorizontal: 24,
+    paddingTop: 56, paddingBottom: 16, paddingHorizontal: 20,
+    backgroundColor: Colors.white,
+    borderBottomWidth: 1, borderBottomColor: Colors.border,
   },
-  headerTitle: { color: Colors.white, fontSize: 18, fontWeight: "800" },
-  scroll: { paddingHorizontal: 16, paddingBottom: 48 },
+  headerTitle: { color: Colors.navy, fontSize: 18, fontWeight: "800" },
+  scroll: { paddingHorizontal: 16, paddingBottom: 48, paddingTop: 16 },
 
-  ringSection: { alignItems: "center", paddingVertical: 32 },
-  scoreLabel:  { fontSize: 28, fontWeight: "900", marginTop: 16 },
-  scoreSub:    { color: "rgba(255,255,255,0.45)", fontSize: 12, fontWeight: "600", marginTop: 4, letterSpacing: 0.3 },
+  ringSection: { alignItems: "center", paddingVertical: 28 },
+  scoreLabel:  { fontSize: 26, fontWeight: "900", marginTop: 14 },
+  scoreSub:    { color: Colors.gray500, fontSize: 12, fontWeight: "600", marginTop: 4, letterSpacing: 0.3 },
 
   card: {
-    backgroundColor: "rgba(255,255,255,0.07)", borderRadius: 16, padding: 16,
-    marginBottom: 14, borderWidth: 1, borderColor: "rgba(255,255,255,0.1)",
+    backgroundColor: Colors.white, borderRadius: 16, padding: 16,
+    marginBottom: 12, borderWidth: 1, borderColor: Colors.border,
+    shadowColor: Colors.navy, shadowOpacity: 0.06, shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 }, elevation: 2,
   },
   legendCard: {
-    backgroundColor: "rgba(255,255,255,0.05)", borderRadius: 16, padding: 16, marginBottom: 14,
+    backgroundColor: Colors.white, borderRadius: 16, padding: 16, marginBottom: 12,
+    borderWidth: 1, borderColor: Colors.border,
   },
   sectionTitle: {
-    color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: "700",
+    color: Colors.gray500, fontSize: 11, fontWeight: "700",
     letterSpacing: 1, marginBottom: 14,
   },
 
   breakdownRow: {
     flexDirection: "row", alignItems: "center", gap: 10,
     paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.06)",
+    borderBottomColor: Colors.border,
   },
   breakdownDot:   { width: 8, height: 8, borderRadius: 4 },
-  breakdownLabel: { flex: 1, color: Colors.white, fontSize: 13 },
+  breakdownLabel: { flex: 1, color: Colors.navy, fontSize: 13 },
   breakdownPts:   { fontSize: 13, fontWeight: "800", width: 36, textAlign: "right" },
 
   tipRow:  { flexDirection: "row", gap: 10, paddingVertical: 6, alignItems: "flex-start" },
   tipIcon: {
-    width: 28, height: 28, borderRadius: 8, backgroundColor: Colors.teal + "22",
+    width: 28, height: 28, borderRadius: 8, backgroundColor: Colors.teal + "18",
     alignItems: "center", justifyContent: "center", flexShrink: 0,
   },
-  tipText: { flex: 1, color: Colors.gray300, fontSize: 13, lineHeight: 19 },
+  tipText: { flex: 1, color: Colors.gray700, fontSize: 13, lineHeight: 19 },
 
   legendRow:  { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
   legendDot:  { width: 10, height: 10, borderRadius: 5 },
-  legendRange:{ color: Colors.gray300, fontSize: 13, width: 60 },
+  legendRange:{ color: Colors.gray700, fontSize: 13, width: 60 },
   legendLabel:{ fontSize: 13, fontWeight: "700" },
 });
