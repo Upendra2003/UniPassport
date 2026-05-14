@@ -7,14 +7,17 @@
     "language": "ja",
     "verification_mode": "strict",
     "stay_duration": 90,
+    "minGtcsScore": 60,
+    "privacy_level": "standard",
     "required_checks": ["face_verified", "accommodation", "return_ticket", "no_criminal_record"],
     "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth", "photoHash"],
-    "hidden_fields": ["phone"],
+    "hidden_fields": ["phone", "homeAddress"],
+    "required_docs": ["Return Ticket", "Hotel Booking", "Bank Statement"],
     "badges": [
-      { "id": "entry_ready", "label": "✓ Japan Entry Ready", "color": "#BC002D" },
-      { "id": "face_verified", "label": "✓ Face Verified", "color": "#BC002D" },
-      { "id": "accommodation", "label": "✓ Accommodation Verified", "color": "#BC002D" },
-      { "id": "return_ticket", "label": "✓ Return Ticket", "color": "#BC002D" }
+      { "id": "entry_ready",   "label": "Japan Entry Ready",        "color": "#BC002D" },
+      { "id": "face_verified", "label": "Face Verified",             "color": "#BC002D" },
+      { "id": "accommodation", "label": "Accommodation Verified",    "color": "#BC002D" },
+      { "id": "return_ticket", "label": "Return Ticket",             "color": "#BC002D" }
     ],
     "translations": {
       "name": "氏名",
@@ -22,7 +25,8 @@
       "nationality": "国籍",
       "date_of_birth": "生年月日",
       "digital_passport": "デジタルパスポート"
-    }
+    },
+    "entry_requirements": "Valid passport, confirmed return ticket and hotel booking required. Bank statement showing sufficient funds (approx ¥10,000/day). Face biometric verification at immigration. No criminal record in last 10 years."
   },
   "DE": {
     "country": "DE",
@@ -32,14 +36,17 @@
     "language": "de",
     "verification_mode": "gdpr",
     "stay_duration": 90,
+    "minGtcsScore": 65,
+    "privacy_level": "gdpr",
     "required_checks": ["face_verified", "insurance", "schengen_eligibility", "gdpr_consent"],
-    "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth"],
-    "hidden_fields": ["phone", "photoHash"],
+    "visible_fields": ["fullName", "passportId", "nationality"],
+    "hidden_fields": ["phone", "photoHash", "dateOfBirth", "homeAddress"],
+    "required_docs": ["Travel Insurance", "Bank Statement", "Invitation Letter"],
     "badges": [
-      { "id": "schengen", "label": "✓ EU/Schengen Compliant", "color": "#DD0000" },
-      { "id": "gdpr", "label": "✓ GDPR Mode", "color": "#FFCE00" },
-      { "id": "insurance", "label": "✓ Insurance Verified", "color": "#DD0000" },
-      { "id": "days", "label": "✓ Schengen Days Left: 87", "color": "#DD0000" }
+      { "id": "schengen", "label": "EU/Schengen Compliant",   "color": "#DD0000" },
+      { "id": "gdpr",     "label": "GDPR Mode Active",         "color": "#FFCE00" },
+      { "id": "insurance","label": "Insurance Verified",        "color": "#DD0000" },
+      { "id": "days",     "label": "Schengen Days Left: 87",   "color": "#DD0000" }
     ],
     "translations": {
       "name": "Name",
@@ -47,7 +54,8 @@
       "nationality": "Staatsangehörigkeit",
       "date_of_birth": "Geburtsdatum",
       "digital_passport": "Digitaler Reisepass"
-    }
+    },
+    "entry_requirements": "Schengen zone — 90 days in any 180-day period. Travel insurance mandatory (minimum €30,000 medical coverage). GDPR regulation: date of birth and home address are privacy-protected and not shared. Valid accommodation booking and return travel required."
   },
   "AE": {
     "country": "AE",
@@ -57,14 +65,17 @@
     "language": "ar",
     "verification_mode": "biometric_plus",
     "stay_duration": 90,
+    "minGtcsScore": 55,
+    "privacy_level": "standard",
     "required_checks": ["face_verified", "iris_verified", "sponsor", "no_criminal_record"],
     "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth", "photoHash"],
     "hidden_fields": [],
+    "required_docs": ["Sponsor Letter", "Employment Proof", "Bank Statement"],
     "badges": [
-      { "id": "entry", "label": "✓ UAE Entry Approved", "color": "#00732F" },
-      { "id": "sponsor", "label": "✓ Sponsor Verified", "color": "#00732F" },
-      { "id": "biometric", "label": "✓ Face + Iris Verified", "color": "#00732F" },
-      { "id": "stay", "label": "✓ Stay: 90 days", "color": "#00732F" }
+      { "id": "entry",    "label": "UAE Entry Approved",       "color": "#00732F" },
+      { "id": "sponsor",  "label": "Sponsor Verified",          "color": "#00732F" },
+      { "id": "biometric","label": "Face + Iris Verified",      "color": "#00732F" },
+      { "id": "stay",     "label": "Stay: 90 days",             "color": "#00732F" }
     ],
     "translations": {
       "name": "الاسم",
@@ -72,7 +83,8 @@
       "nationality": "الجنسية",
       "date_of_birth": "تاريخ الميلاد",
       "digital_passport": "جواز السفر الرقمي"
-    }
+    },
+    "entry_requirements": "Sponsor letter required for employment/residence. Iris biometric scan mandatory at UAE border. Bank statement showing minimum AED 10,000. Employment proof required for business visits. No criminal record in home country."
   },
   "US": {
     "country": "US",
@@ -82,13 +94,17 @@
     "language": "en",
     "verification_mode": "standard",
     "stay_duration": 90,
-    "required_checks": ["face_verified", "esta_approved", "no_criminal_record"],
+    "minGtcsScore": 70,
+    "privacy_level": "standard",
+    "required_checks": ["face_verified", "fingerprint_enrolled", "esta_approved", "no_criminal_record"],
     "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth"],
-    "hidden_fields": ["phone"],
+    "hidden_fields": ["phone", "homeAddress"],
+    "required_docs": ["Bank Statement", "Employment Letter", "Travel Itinerary"],
     "badges": [
-      { "id": "esta", "label": "✓ ESTA Approved", "color": "#B22234" },
-      { "id": "face", "label": "✓ Face Verified", "color": "#3C3B6E" },
-      { "id": "entry", "label": "✓ US Entry Ready", "color": "#B22234" }
+      { "id": "esta",       "label": "ESTA Approved",            "color": "#B22234" },
+      { "id": "face",       "label": "Face Verified",             "color": "#3C3B6E" },
+      { "id": "fingerprint","label": "Fingerprint Cleared",       "color": "#B22234" },
+      { "id": "entry",      "label": "US Entry Ready",            "color": "#3C3B6E" }
     ],
     "translations": {
       "name": "Full Name",
@@ -96,7 +112,8 @@
       "nationality": "Nationality",
       "date_of_birth": "Date of Birth",
       "digital_passport": "DIGITAL PASSPORT"
-    }
+    },
+    "entry_requirements": "ESTA required for VWP-eligible countries (max 90 days). B1/B2 visa otherwise. 10-fingerprint scan mandatory at port of entry. DS-160 form for visa applicants. Travel itinerary, accommodation proof, and financial evidence required. High GTCS minimum: 70 pts."
   },
   "GB": {
     "country": "GB",
@@ -106,13 +123,17 @@
     "language": "en",
     "verification_mode": "standard",
     "stay_duration": 180,
-    "required_checks": ["face_verified", "eta_approved"],
+    "minGtcsScore": 65,
+    "privacy_level": "standard",
+    "required_checks": ["face_verified", "eta_approved", "customs_compliance"],
     "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth"],
-    "hidden_fields": ["phone"],
+    "hidden_fields": ["phone", "homeAddress"],
+    "required_docs": ["Bank Statement", "Accommodation Proof", "Travel History"],
     "badges": [
-      { "id": "eta", "label": "✓ ETA Approved", "color": "#012169" },
-      { "id": "face", "label": "✓ Face Verified", "color": "#C8102E" },
-      { "id": "entry", "label": "✓ UK Entry Ready", "color": "#012169" }
+      { "id": "eta",     "label": "ETA Approved",              "color": "#012169" },
+      { "id": "face",    "label": "Face Verified",              "color": "#C8102E" },
+      { "id": "customs", "label": "Customs Pre-cleared",        "color": "#012169" },
+      { "id": "entry",   "label": "UK Entry Ready",             "color": "#012169" }
     ],
     "translations": {
       "name": "Full Name",
@@ -120,7 +141,8 @@
       "nationality": "Nationality",
       "date_of_birth": "Date of Birth",
       "digital_passport": "DIGITAL PASSPORT"
-    }
+    },
+    "entry_requirements": "Electronic Travel Authorisation (ETA) required from 2024 for visa-free nationals. Biometric residence permit required for stays over 6 months. Financial evidence (bank statements) and confirmed accommodation required. NHS surcharge may apply for extended stays."
   },
   "IN": {
     "country": "IN",
@@ -129,13 +151,16 @@
     "theme": { "primary": "#FF9933", "bg": "#FFFFFF", "text": "#1A1A1A", "accent": "#138808" },
     "language": "en",
     "verification_mode": "standard",
-    "stay_duration": 180,
+    "stay_duration": 365,
+    "minGtcsScore": 0,
+    "privacy_level": "standard",
     "required_checks": ["face_verified"],
     "visible_fields": ["fullName", "passportId", "nationality", "dateOfBirth", "phone"],
     "hidden_fields": [],
+    "required_docs": ["ID Proof", "Address Proof"],
     "badges": [
-      { "id": "home", "label": "✓ Home Country", "color": "#FF9933" },
-      { "id": "face", "label": "✓ Face Verified", "color": "#138808" }
+      { "id": "home", "label": "Home Country",                 "color": "#FF9933" },
+      { "id": "face", "label": "Face Verified",                 "color": "#138808" }
     ],
     "translations": {
       "name": "Full Name",
@@ -143,6 +168,7 @@
       "nationality": "Nationality",
       "date_of_birth": "Date of Birth",
       "digital_passport": "DIGITAL PASSPORT"
-    }
+    },
+    "entry_requirements": "Home country — no visa required. All passport fields fully visible. Standard e-Gate verification at international airports. Aadhaar linkage optional for expedited processing."
   }
 }

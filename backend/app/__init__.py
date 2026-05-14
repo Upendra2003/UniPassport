@@ -28,12 +28,14 @@ def create_app() -> Flask:
     from app.routes.biometric import biometric_bp
     from app.routes.passport import passport_bp, compliance_bp
     from app.routes.visa import visa_bp
+    from app.routes.profile import profile_bp
 
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(biometric_bp, url_prefix="/biometric")
     app.register_blueprint(passport_bp, url_prefix="/passport")
     app.register_blueprint(compliance_bp, url_prefix="/compliance")
     app.register_blueprint(visa_bp, url_prefix="/visa")
+    app.register_blueprint(profile_bp, url_prefix="/profile")
 
     @app.get("/health")
     def health():

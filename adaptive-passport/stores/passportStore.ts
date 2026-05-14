@@ -22,11 +22,15 @@ export interface ComplianceRules {
   language: string;
   verification_mode: string;
   stay_duration: number;
+  minGtcsScore: number;
+  privacy_level: "standard" | "gdpr" | "minimal";
   required_checks: string[];
   visible_fields: string[];
   hidden_fields: string[];
+  required_docs: string[];
   badges: Badge[];
   translations: Record<string, string>;
+  entry_requirements: string;
 }
 
 export interface PassportData {
@@ -43,15 +47,50 @@ export interface PassportData {
   email: string;
 }
 
+export interface GtcsBreakdownItem {
+  key: string;
+  label: string;
+  points: number;
+  earned: boolean;
+  sign: "+" | "-";
+  actual: number;
+}
+
+export interface GtcsHistoryItem {
+  date: string;
+  score: number;
+}
+
+export interface GtcsData {
+  score: number;
+  breakdown: GtcsBreakdownItem[];
+  history: GtcsHistoryItem[];
+}
+
+export interface ComplianceCheckResult {
+  passed: boolean;
+  score: number;
+  failed: { check: string; message: string }[];
+  message: string;
+  minGtcsScore: number;
+  countryLabel: string;
+  countryFlag: string;
+  privacyLevel: string;
+  entryRequirements: string;
+}
+
 interface PassportState {
   passport: PassportData | null;
   destinationCountry: string | null;
   complianceRules: ComplianceRules | null;
   gtcsScore: number;
+  gtcsData: GtcsData | null;
   loading: boolean;
   fetchPassport: () => Promise<void>;
   setDestination: (code: string | null) => void;
   fetchCompliance: (code: string) => Promise<void>;
+  fetchGtcs: () => Promise<void>;
+  checkCompliance: (country: string) => Promise<ComplianceCheckResult | null>;
 }
 
 export const usePassportStore = create<PassportState>((set, get) => ({
@@ -59,6 +98,7 @@ export const usePassportStore = create<PassportState>((set, get) => ({
   destinationCountry: null,
   complianceRules: null,
   gtcsScore: 82,
+  gtcsData: null,
   loading: false,
 
   fetchPassport: async () => {
@@ -82,6 +122,23 @@ export const usePassportStore = create<PassportState>((set, get) => ({
       set({ complianceRules: rules });
     } catch {
       set({ complianceRules: null });
+    }
+  },
+
+  fetchGtcs: async () => {
+    try {
+      const data: GtcsData = await passportService.getGtcs();
+      set({ gtcsData: data, gtcsScore: data.score });
+    } catch {
+      // keep existing score on error
+    }
+  },
+
+  checkCompliance: async (country) => {
+    try {
+      return await passportService.checkCompliance(country) as ComplianceCheckResult;
+    } catch {
+      return null;
     }
   },
 }));

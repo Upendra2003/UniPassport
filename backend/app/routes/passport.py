@@ -113,3 +113,42 @@ def get_compliance(country_code):
         return jsonify({"error": f"No rules for country: {code}"}), 404
 
     return jsonify(rule), 200
+
+
+# ── POST /compliance/check ────────────────────────────────────────────────────
+
+@compliance_bp.post("/check")
+@jwt_required
+def check_compliance_route():
+    from app import db
+    from app.services.compliance_engine import get_rules, check_compliance
+
+    data = request.get_json(silent=True) or {}
+    country_code = (data.get("destinationCountry") or "").upper()
+
+    if not country_code:
+        return jsonify({"error": "destinationCountry required"}), 400
+
+    rules = get_rules(country_code)
+    if not rules:
+        return jsonify({"error": f"No rules for country: {country_code}"}), 404
+
+    passport = db.passports.find_one({"userId": request.user_id})
+    if not passport:
+        return jsonify({"error": "Passport not found"}), 404
+
+    passport_dict = {
+        "hasFace":         bool(passport.get("biometricHash")),
+        "hasFingerprint":  bool(passport.get("fingerprintToken")),
+        "biometricHash":   passport.get("biometricHash"),
+        "fingerprintToken": passport.get("fingerprintToken"),
+    }
+
+    result = check_compliance(passport_dict, rules)
+    result["minGtcsScore"]  = rules.get("minGtcsScore", 50)
+    result["countryLabel"]  = rules.get("label", country_code)
+    result["countryFlag"]   = rules.get("flag", "🌍")
+    result["privacyLevel"]  = rules.get("privacy_level", "standard")
+    result["entryRequirements"] = rules.get("entry_requirements", "")
+
+    return jsonify(result), 200
