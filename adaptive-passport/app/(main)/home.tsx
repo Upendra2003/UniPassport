@@ -66,7 +66,7 @@ function HomeSkeleton() {
 export default function HomeScreen() {
   const navigation = useNavigation<Nav>();
   const { user } = useAuthStore();
-  const { passport, complianceRules, gtcsScore, fetchPassport, fetchGtcs } = usePassportStore();
+  const { passport, complianceRules, gtcsScore, destinationCountry, fetchPassport, fetchGtcs } = usePassportStore();
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -130,7 +130,7 @@ export default function HomeScreen() {
             activeOpacity={0.92}
             style={styles.passportCard}
           >
-            <RealPassportView passport={passport} />
+            <RealPassportView passport={passport} nationalityOverride={destinationCountry} />
           </TouchableOpacity>
 
           {/* GTCS Score card */}

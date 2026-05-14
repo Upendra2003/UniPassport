@@ -45,13 +45,13 @@ const IN_FIELDS = {
 // ── UAE passport layout ───────────────────────────────────────────────────────
 // Positions tuned for the blank UAE template.
 const AE_FIELDS = {
-  passportNo:   { top: 0.12, left: 0.43 },
-  givenNames:   { top: 0.27, left: 0.18 },
-  dateOfBirth:  { top: 0.42, left: 0.18 },
-  sex:          { top: 0.42, left: 0.58 },
+  passportNo:   { top: 0.16, left: 0.57 },
+  givenNames:   { top: 0.27, left: 0.32 },
+  dateOfBirth:  { top: 0.42, left: 0.32 },
+  sex:          { top: 0.42, left: 0.68 },
   placeOfBirth: { top: 0.53, left: 0.18 },
-  dateOfExpiry: { top: 0.62, left: 0.18 },
-  dateOfIssue:  { top: 0.62, left: 0.55 },
+  dateOfExpiry: { top: 0.56, left: 0.32 },
+  dateOfIssue:  { top: 0.56, left: 0.68 },
   placeOfIssue: { top: 0.73, left: 0.18 },
 };
 
